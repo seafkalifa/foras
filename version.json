@@ -1,1 +1,7 @@
-{"app_name":"foras","version":"1.0.0","build_number":"1","package_name":"foras"}
+{
+  "versionCode": 3,
+  "versionName": "2.0.1",
+  "apkUrl": "foras-arm64.apk",
+  "notes": "",
+  "publishedAt": "2027-01-01T04:10:12Z"
+}
