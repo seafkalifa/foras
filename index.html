@@ -1052,8 +1052,26 @@ footer a{color:var(--muted);text-decoration:none}
   loadFeed(false).then(function(){ openFromHash(); });
 
   if("serviceWorker" in navigator){
+    var hadController = !!navigator.serviceWorker.controller;
+    var swReloaded = false;
+    function reloadOnce(){
+      if(swReloaded || !hadController) return;
+      swReloaded = true;
+      location.reload();
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", reloadOnce);
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("./sw.js").catch(function(){});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg){
+        if(reg.waiting && navigator.serviceWorker.controller) reloadOnce();
+        reg.addEventListener("updatefound", function(){
+          var nw = reg.installing;
+          if(!nw) return;
+          nw.addEventListener("statechange", function(){
+            if(nw.state === "installed" && navigator.serviceWorker.controller) reloadOnce();
+          });
+        });
+        try{ reg.update(); }catch(e){}
+      }).catch(function(){});
     });
   }
 })();
