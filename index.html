@@ -137,6 +137,8 @@ section.hero{padding:16px 0 6px}
 .filters .q{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:13px}
 .filters .chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
 .filters .chips::-webkit-scrollbar{display:none}
+.res-count{margin:10px 2px 0;font-size:12px;font-weight:700;color:var(--muted)}
+.res-count:empty{display:none}
 .kchip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .kchip.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
 .badge-new{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--lime);color:#0b120d;margin-inline-start:6px}
@@ -289,6 +291,7 @@ footer a{color:var(--muted);text-decoration:none}
       <button class="kchip" data-kind="سفر">سفر</button>
     </div>
   </div>
+  <p class="res-count" id="res-count"></p>
 
   <main class="list" id="list"></main>
   <footer>
@@ -346,6 +349,7 @@ footer a{color:var(--muted);text-decoration:none}
     { code:"it",           label:"تكنولوجيا المعلومات", sub:"سيبراني، سوفت وير، شبكات، IoT" },
     { code:"automotive",   label:"أوتوترونكس", sub:"" },
     { code:"energy",       label:"طاقة متجددة", sub:"" },
+    { code:"unsure",       label:"مش متأكد", sub:"هنوريك كل حاجة لحد ما تقرر" },
     { code:"all",          label:"تخصص تاني", sub:"هتشوف كل حاجة" }
   ];
 
@@ -371,6 +375,22 @@ footer a{color:var(--muted);text-decoration:none}
       var d = new Date();
       return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     }
+  }
+  function arNum(n){
+    var map = "٠١٢٣٤٥٦٧٨٩", s = String(n), out = "";
+    for(var i=0;i<s.length;i++){
+      var c = s.charAt(i);
+      out += (c >= "0" && c <= "9") ? map.charAt(+c) : c;
+    }
+    return out;
+  }
+  function resultsLabel(n, tab){
+    var ev = tab === "events";
+    if(n === 0) return "مفيش نتايج";
+    if(n === 1) return ev ? "إيفنت واحد" : "نتيجة واحدة";
+    if(n === 2) return ev ? "إيفنتين" : "نتيجتين";
+    if(n <= 10) return arNum(n) + (ev ? " إيفنتات" : " نتايج");
+    return arNum(n) + (ev ? " إيفنت" : " نتيجة");
   }
   function arabicDate(iso){
     if(!iso) return "";
@@ -514,7 +534,7 @@ footer a{color:var(--muted);text-decoration:none}
   }
   function matchesTrack(item){
     var t = effectiveTrack();
-    if(!t || t === "all") return true;
+    if(!t || t === "all" || t === "unsure") return true;
     var tr = item && item.tracks;
     if(!tr || !tr.length) return true;
     if(t === "it") return tr.indexOf("it") !== -1 || tr.some(isItSub);
@@ -626,7 +646,8 @@ footer a{color:var(--muted);text-decoration:none}
   function paintBrand(){
     var el = $("brand-sub"); if(!el) return;
     var t = getTrack();
-    el.textContent = t ? ("فرص وتدريبات وإيفنتات " + trackLabel(t)) : "فرص وتدريبات وإيفنتات";
+    var wide = !t || t === "all" || t === "unsure";
+    el.textContent = wide ? "فرص وتدريبات وإيفنتات" : ("فرص وتدريبات وإيفنتات " + trackLabel(t));
   }
 
   function render(){
@@ -643,6 +664,8 @@ footer a{color:var(--muted);text-decoration:none}
       events:["إيفنتات <em>قريبة</em>", "مرتّبة: المجاني الأول، وبعدين الأقرب"],
       saved: ["<em>المحفوظات</em>", "اللي حفظته بيفضل هنا"]
     };
+    var rc = $("res-count");
+    if(rc) rc.textContent = state.tab === "saved" ? "" : resultsLabel(items.length, state.tab);
     $("hero-title").innerHTML = titles[state.tab][0];
     $("hero-sub").textContent = titles[state.tab][1];
     $("filters").classList.toggle("show", state.tab === "opps");
@@ -962,7 +985,7 @@ footer a{color:var(--muted);text-decoration:none}
       $("onb").setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
       render();
-      toast("تمام، بنوريك فرص " + (chosen === "it" && chosenSub ? subLabel(chosenSub) : trackLabel(chosen)));
+      toast("تمام، بنوريك فرص " + (chosen === "it" && chosenSub ? subLabel(chosenSub) : (chosen === "unsure" || chosen === "all") ? "كل التخصصات" : trackLabel(chosen)));
     };
     $("onb").classList.add("show");
     $("onb").setAttribute("aria-hidden", "false");
@@ -988,7 +1011,7 @@ footer a{color:var(--muted);text-decoration:none}
       if(code !== "it") setSub("");
       render();
       paintSub();
-      toast("بقيت بتشوف: " + (code === "it" && getSub() ? subLabel(getSub()) : trackLabel(code)));
+      toast("بقيت بتشوف: " + ((code === "unsure" || code === "all") ? "كل التخصصات" : code === "it" && getSub() ? subLabel(getSub()) : trackLabel(code)));
     });
     paintSub();
     sheet.appendChild(box);
