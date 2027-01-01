@@ -130,6 +130,9 @@ section.hero{padding:16px 0 6px}
 .dl .txt b{display:block;font-size:14px;font-weight:800}
 .dl .txt span{font-size:11.5px;color:var(--muted)}
 .dl .arrow{margin-inline-start:auto;color:var(--free);font-size:18px}
+.apk-alt{display:none;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
+.apk-alt.show{display:block}
+.apk-alt a{color:var(--muted);text-decoration:underline}
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
 .sheet-wrap.open{display:block}
 .scrim{position:absolute;inset:0;background:rgba(2,4,3,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -221,7 +224,7 @@ footer a{color:var(--muted);text-decoration:none}
         <div class="logo">فرص</div>
         <div>
           <h1>فرص</h1>
-          <p>فرص وتدريبات وإيفنتات أمن سيبراني</p>
+          <p id="brand-sub">فرص وتدريبات وإيفنتات</p>
         </div>
       </div>
       <button class="icon-btn" id="settings" aria-label="تغيير التخصص">
@@ -257,6 +260,7 @@ footer a{color:var(--muted);text-decoration:none}
     <div class="txt"><b id="apk-label"></b><span id="apk-sub"></span></div>
     <div class="arrow">‹</div>
   </a>
+  <p class="apk-alt" id="apk-alt"><a id="apk-full" href="https://seafkalifa.github.io/foras/foras.apk" download="فرص.apk">موبايل قديم؟ نزّل النسخة الكاملة</a></p>
 
   <section class="hero">
     <h2 id="hero-title">آخر <em>الفرص</em></h2>
@@ -265,7 +269,6 @@ footer a{color:var(--muted);text-decoration:none}
 
   <main class="list" id="list"></main>
   <footer>
-    «فرص» — قائمة يومية لفرص وإيفنتات الأمن السيبراني في مصر.<br>
     <span id="foot-updated"></span>
   </footer>
 </div>
@@ -291,7 +294,7 @@ footer a{color:var(--muted);text-decoration:none}
 
   /* ==== روابط ثابتة ==== */
   var FEED_URL = "https://seafkalifa.github.io/opportunities/feed.json";
-  var APK_URL  = "https://seafkalifa.github.io/foras/foras.apk";
+  var APK_URL  = "foras-arm64.apk";
 
   /* ==== نصوص قابلة للتعديل ==== */
   var IOS_TEXT = 'عايز «فرص» تبقى تطبيق على موبايلك؟ من سفاري: دوس <b>مشاركة</b> تحت ← <b>إضافة إلى الشاشة الرئيسية</b>.';
@@ -547,7 +550,14 @@ footer a{color:var(--muted);text-decoration:none}
     return card;
   }
 
+  function paintBrand(){
+    var el = $("brand-sub"); if(!el) return;
+    var t = getTrack();
+    el.textContent = t ? ("فرص وتدريبات وإيفنتات " + trackLabel(t)) : "فرص وتدريبات وإيفنتات";
+  }
+
   function render(){
+    paintBrand();
     var list = $("list");
     list.innerHTML = "";
     var items = currentList();
@@ -759,6 +769,7 @@ footer a{color:var(--muted);text-decoration:none}
     $("apk-label").textContent = APK_LABEL;
     $("apk-sub").textContent = APK_SUB;
     a.classList.add("show");
+    var alt = $("apk-alt"); if(alt) alt.classList.add("show");
     if(APK_URL){ a.href = APK_URL; a.setAttribute("download", "فرص.apk"); }
     else {
       a.href = "#";
