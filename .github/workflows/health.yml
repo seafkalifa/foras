@@ -1,12 +1,12 @@
-# فحص صحة «فرص»: بيتشغل على كل push، وكل ٦ ساعات، ويدوي.
-# لو فيه أي خطأ: الـjob بيفشل (GitHub بيبعت ميل لصاحب الريبو)، وبيتفتح/بيتحدّث
-# issue اسمه «🔴 فرص — فحص فاشل». مفيش فشل صامت.
+# فحص صحة «فرص»: على كل push، وكل ٦ ساعات، ويدوي.
+# الملف ده لازم يكون في .github/workflows/ في جذر ريبو foras — جيت هَب مابيقراش
+# وركفلو من أي مكان تاني. السكربتات في monitoring/، والخطوات بتشتغل من جوه المجلد ده.
 name: health
 
 on:
   push:
   schedule:
-    - cron: "0 */6 * * *"   # كل ٦ ساعات UTC (١١:٠٠ و٥:٠٠ و١١:٠٠ و٥:٠٠ بتوقيت القاهرة)
+    - cron: "0 */6 * * *"   # كل ٦ ساعات UTC
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,9 @@ jobs:
   feed:
     name: فحص الـfeed والروابط
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: monitoring
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +34,6 @@ jobs:
           FEED_URL: https://seafkalifa.github.io/opportunities/feed.json
           MAX_AGE_HOURS: "48"
           STALE_DAYS: "14"
-        working-directory: monitoring
         run: node scripts/check-feed.mjs | tee feed-report.md
       - name: حفظ التقرير
         if: always()
@@ -43,6 +45,9 @@ jobs:
   site:
     name: فحص الموقع في متصفح حقيقي
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: monitoring
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,7 +62,6 @@ jobs:
           SITE_URL: https://seafkalifa.github.io/foras/
           FEED_URL: https://seafkalifa.github.io/opportunities/feed.json
           SHOTS_DIR: shots
-        working-directory: monitoring
         run: node scripts/check-site.mjs | tee site-report.md
       - name: حفظ الصور والتقرير
         if: always()
@@ -85,7 +89,7 @@ jobs:
           BODY="الفحص فشل في $(date -u '+%Y-%m-%d %H:%M UTC').
           التفاصيل والصور في الـrun: $RUN_URL
 
-          الحقول اللي بتتفحص: الحقول المطلوبة لكل نوع، صحة التواريخ، ميعاد فات ولسه منشور، الروابط الميتة، وفلاتر الموقع نفسها."
+          بيتفحص: الحقول المطلوبة لكل نوع، صحة التواريخ، ميعاد فات ولسه منشور، الروابط الميتة، وفلاتر الموقع نفسها."
           EXISTING=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=health --jq '.[0].number' || true)
           if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
             gh api -X POST "repos/$REPO/issues/$EXISTING/comments" -f body="$BODY"
