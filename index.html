@@ -60,6 +60,8 @@ header h1{margin:0;font-size:26px;font-weight:700;line-height:1;letter-spacing:-
 .dlrow[hidden]{display:none}
 .dlrow svg{opacity:.7}
 .dlrow a{color:var(--sec);font-weight:700;text-decoration:none;margin-inline-start:auto;padding:2px 0;white-space:nowrap}
+.dl32{margin:6px 18px 0;font-size:11px;color:var(--muted)}
+.dl32 a{color:var(--sec);text-decoration:underline;text-underline-offset:2px}
 .list{padding:12px 18px 24px;display:flex;flex-direction:column;gap:10px}
 .card{position:relative;background:linear-gradient(180deg,#121A24 0%,#0A0F15 62%);border:1px solid #202B37;border-radius:26px;overflow:hidden;cursor:pointer;
  box-shadow:0 26px 44px -26px #000,0 2px 0 rgba(255,255,255,.02),inset 0 1.5px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.6)}
@@ -135,8 +137,6 @@ nav{position:fixed;inset-inline:0;bottom:0;background:linear-gradient(180deg,#08
 .toast span.on{opacity:1}
 .sk{background:linear-gradient(90deg,#0B1016,#121A22,#0B1016);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:20px;height:150px;border:1px solid var(--cardBorder)}
 @keyframes sh{to{background-position:-200% 0}}
-.dl32{margin:6px 18px 0;font-size:11px;color:var(--muted)}
-.dl32 a{color:var(--sec);text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -354,6 +354,7 @@ function cardHTML(x){
 
   var dc=deadlineChip(x), hot=!!(dc&&dc.hot);
   return '<article class="card'+(hot?" soon":"")+'" data-key="'+key+'" data-t="o" data-i="'+x.i+'">'+
+   (x.image?'<div class="evimg" data-src="'+esc(x.image)+'"></div>':'')+
    '<div class="cbody">'+
    '<div class="ctop"><span>'+esc(x.kind||"فرصة")+'</span><span class="acts">'+shareBtn+saveBtn+'</span></div>'+
    '<div class="tline">'+(isNew?'<i class="dot"></i>':'')+'<h3>'+esc(x.title)+'</h3></div>'+
@@ -598,6 +599,6 @@ buildKinds();
 if(!K.today){openOnb(false)}else{boot()}
 })();
 </script>
-<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e02313473a62493694718c7bf5c5457b"}'></script>
 </body>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e02313473a62493694718c7bf5c5457b"}'></script>
 </html>
