@@ -193,6 +193,14 @@ var SUBS=[["it-cyber","Cyber Security"],["it-software","سوفت وير"],["it-n
 var KIND_FILTERS=["الكل","تدريب","وظيفة","كورس","منحة","سفر"];
 function $(i){return document.getElementById(i)}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
+function idFor(url,title){
+  var s=(url||title||"").trim().toLowerCase().replace(/\/+$/,"");
+  var h=0x811c9dc5;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h+((h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24)))>>>0}
+  return h.toString(36).padStart(7,"0");
+}
+var SHARE_BASE="https://foras-app.pages.dev/p/";
+function pageUrl(x){return SHARE_BASE+(x.id||idFor(x.url,x.title))+".html"}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function todayISO(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
 function arDate(iso){if(!iso)return"";var p=String(iso).split("-");if(p.length<3)return iso;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d)return iso;var dt=new Date(Date.UTC(y,m-1,d,12));return WD[dt.getUTCDay()]+" "+ar(d)+" "+(MONTHS[m-1]||"")}
@@ -205,8 +213,8 @@ function subLabel(c){for(var i=0;i<SUBS.length;i++)if(SUBS[i][0]===c)return SUBS
 function toast(m){var t=$("tmsg");t.textContent=m;t.className="on";clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=""},1700)}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function norm(d){var f={updated:d.updated||"",items:[],events:[]};
-(d.items||[]).forEach(function(x,i){f.items.push({i:i,t:"o",title:x.title||"",kind:x.kind||"",where:x.where||"",deadline:x.deadline||"",url:x.url||"",note:x.note||"",summary:x.summary||"",added:x.added||"",remote:!!x.remote,checked:x.checked||"",tracks:x.tracks||[]})});
-(d.events||[]).forEach(function(x,i){f.events.push({i:i,t:"e",title:x.title||"",city:x.city||"",date:x.date||"",url:x.url||"",applyUrl:x.applyUrl||"",speaker:x.speaker||"",summary:x.summary||"",note:x.note||"",costKind:x.costKind||"unknown",costLabel:x.costLabel||"",added:x.added||"",tracks:x.tracks||[]})});
+(d.items||[]).forEach(function(x,i){f.items.push({i:i,t:"o",id:x.id||"",title:x.title||"",kind:x.kind||"",where:x.where||"",deadline:x.deadline||"",deadline_iso:x.deadline_iso||"",url:x.url||"",note:x.note||"",summary:x.summary||"",added:x.added||"",remote:!!x.remote,checked:x.checked||"",tracks:x.tracks||[]})});
+(d.events||[]).forEach(function(x,i){f.events.push({i:i,t:"e",id:x.id||"",title:x.title||"",city:x.city||"",date:x.date||"",url:x.url||"",applyUrl:x.applyUrl||"",speaker:x.speaker||"",summary:x.summary||"",note:x.note||"",costKind:x.costKind||"unknown",costLabel:x.costLabel||"",added:x.added||"",tracks:x.tracks||[]})});
 return f}
 
 function visible(){
@@ -220,11 +228,27 @@ function visible(){
     if(S.tab==="today")out=all.filter(function(x){return !x.added||x.added===t});
     else if(S.tab==="log")out=all;
     else out=all.filter(function(x){return K.saved.indexOf(x.i+"o")>-1});
+    out=out.slice().sort(function(a,b){
+      var da=a.deadline_iso||"9999-12-31", db=b.deadline_iso||"9999-12-31";
+      if(da!==db)return da<db?-1:1;
+      return 0;
+    });
     if(S.kind)out=out.filter(function(x){return x.kind===S.kind});
     if(S.remote)out=out.filter(function(x){return x.remote});
     if(S.q){var q=S.q.trim();out=out.filter(function(x){return (x.title+" "+x.note+" "+x.where).indexOf(q)>-1})}
   }
   return out;
+}
+function daysLeft(iso){if(!iso)return null;var p=String(iso).split("-");if(p.length<3)return null;var d=Date.UTC(+p[0],+p[1]-1,+p[2]);var t=new Date(todayISO()+"T00:00:00Z").getTime();return Math.round((d-t)/86400000)}
+function deadlineChip(x){
+  var n=daysLeft(x.deadline_iso);
+  if(n===null)return x.deadline?{t:x.deadline,hot:false}:null;
+  if(n<0)return{t:"اتقفل",hot:true};
+  if(n===0)return{t:"آخر يوم النهاردة",hot:true};
+  if(n===1)return{t:"باقي يوم",hot:true};
+  if(n===2)return{t:"باقي يومين",hot:true};
+  if(n<=10)return{t:"باقي "+ar(n)+" أيام",hot:true};
+  return{t:"آخر ميعاد "+arDate(x.deadline_iso).replace(/^\S+\s/,""),hot:false};
 }
 function fmtChecked(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)?("اتأكدنا منه "+arDate(v)):v}
 function cardHTML(x){
@@ -236,7 +260,8 @@ function cardHTML(x){
     if(x.date)badges+='<span class="pill f" style="color:#93A6B8;background:#93A6B81f;border-color:#93A6B84d">'+esc(arDate(x.date))+'</span>';
   } else {
     badges+='<span class="pill o" style="color:'+col+';border-color:'+col+'8c;background:'+col+'0f">'+esc(x.kind||"فرصة")+'</span>';
-    if(x.deadline)badges+='<span class="pill f" style="color:#93A6B8;background:#93A6B81f;border-color:#93A6B84d">'+esc(x.deadline)+'</span>';
+    var dc=deadlineChip(x);
+    if(dc)badges+='<span class="pill f" style="color:'+(dc.hot?"#B7F24C":"#93A6B8")+';background:'+(dc.hot?"#B7F24C1f":"#93A6B81f")+';border-color:'+(dc.hot?"#B7F24C4d":"#93A6B84d")+'">'+esc(dc.t)+'</span>';
   }
   var key=x.i+(isE?"e":"o");
   var saved=(isE?K.saved.indexOf(x.i+"e")>-1:K.saved.indexOf(x.i+"o")>-1);
@@ -245,6 +270,8 @@ function cardHTML(x){
   return '<article class="card" data-key="'+key+'" data-t="'+x.t+'" data-i="'+x.i+'">'+
    '<div class="edge"></div><div class="cbody">'+
    '<div class="top"><div class="badges">'+badges+'</div>'+
+   (isE?'':'<button class="bmk" aria-label="شارك" data-share="'+key+'">'+
+     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8.5 7.5 12 4l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>')+
    '<button class="bmk" aria-pressed="'+(saved?"true":"false")+'" aria-label="حفظ" data-save="'+key+'">'+
    '<svg width="20" height="20" viewBox="0 0 24 24" fill="'+(saved?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>'+
    '<h3>'+esc(x.title)+'</h3>'+
@@ -306,6 +333,12 @@ function buildKinds(){
   var h="";KIND_FILTERS.forEach(function(k){h+='<button class="kind" data-k="'+k+'" aria-pressed="'+(S.kind===k||(!S.kind&&k==="الكل")?"true":"false")+'">'+k+'</button>'});
   $("kinds").innerHTML=h;
 }
+function shareItem(x){
+  var url=pageUrl(x), title=x.title, text=title+" — فرص";
+  if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(){})}
+  else{window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}
+}
+function findByKey(k){var t=k.slice(-1),i=+k.slice(0,-1);var src=t==="e"?S.feed.events:S.feed.items;return src&&src[i]?src[i]:null}
 function openDetail(x){
   var isE=x.t==="e",facts="",c=isE?(COST[x.costKind]||COST.unknown):null;
   if(isE){facts+='<span class="pill f" style="color:'+c[1]+';background:'+c[1]+'22;border-color:'+c[1]+'4d">'+esc(x.costLabel||c[0])+'</span>';
@@ -321,9 +354,12 @@ function openDetail(x){
   if(x.note&&x.note!==x.summary)h+='<h4>'+(isE?"ملاحظة":"التفاصيل")+'</h4><p>'+esc(x.note)+'</p>';
   if(x.url)h+='<a class="btn p" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+(isE?"الصفحة الرسمية":"افتح الفرصة")+'</a>';
   if(isE&&x.applyUrl)h+='<a class="btn s" href="'+esc(x.applyUrl)+'" target="_blank" rel="noopener">قدّم على الإيفنت</a>';
+  h+='<button class="btn s" id="sharebtn">بعتها لحد</button>';
+  h+='<a class="btn s" href="'+esc(pageUrl(x))+'" style="background:transparent;border:1px solid var(--cardBorder)">افتح صفحة الفرصة</a>';
   $("sbody").innerHTML=h;
   $("sheet").className="sheet open";document.body.style.overflow="hidden";
   $("xclose").onclick=closeSheet;
+  var sb=$("sharebtn");if(sb)sb.onclick=function(){shareItem(x)};
 }
 function closeSheet(){$("sheet").className="sheet";document.body.style.overflow=""}
 function openOnb(asSheet){
@@ -368,6 +404,7 @@ document.addEventListener("click",function(e){
   var n=t.closest(".navbtn");if(n){S.tab=n.getAttribute("data-tab");
     Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(b){b.setAttribute("aria-current",b===n?"page":"false")});
     render();window.scrollTo(0,0);return}
+  var sh=t.closest("[data-share]");if(sh){e.stopPropagation();var k2=sh.getAttribute("data-share");var it2=findByKey(k2);if(it2)shareItem(it2);return}
   var sv=t.closest("[data-save]");if(sv){e.stopPropagation();var key=sv.getAttribute("data-save");var ix=K.saved.indexOf(key);
     if(ix>-1)K.saved.splice(ix,1);else K.saved.push(key);save("foras.saved",K.saved);
     sv.setAttribute("aria-pressed",ix>-1?"false":"true");sv.querySelector("svg").setAttribute("fill",ix>-1?"none":"currentColor");
