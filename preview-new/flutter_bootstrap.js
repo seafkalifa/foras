@@ -9,7 +9,4 @@ if (!window._flutter) {
 _flutter.buildConfig = {"engineRevision":"a18df97ca57a249df5d8d68cd0820600223ce262","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"}],"useLocalCanvasKit":true};
 
 
-// No service worker from the Flutter loader: this site ships its own sw.js
-// (registered from index.html) and the loader's wait on flutter_service_worker.js
-// stalled the entrypoint, leaving the splash up forever.
 _flutter.loader.load();
