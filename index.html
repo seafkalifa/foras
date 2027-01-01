@@ -464,6 +464,13 @@ footer a{color:var(--muted);text-decoration:none}
         id: "o:" + i, type: "opp",
         title: it.title, kind: it.kind || "", where: it.where || "",
         deadline: it.deadline || "", url: it.url || "", note: it.note || "",
+        summary: it.summary || "",
+        deadline_iso: it.deadline_iso || "",
+        added: it.added || "",
+        remote: it.remote === true,
+        level: it.level || "",
+        costKind: (it.costKind === "free" || it.costKind === "paid" || it.costKind === "unknown") ? it.costKind : "",
+        costLabel: it.costLabel || "",
         tracks: Array.isArray(it.tracks) ? it.tracks : []
       });
     });
@@ -476,6 +483,9 @@ footer a{color:var(--muted);text-decoration:none}
         speaker: ev.speaker || "", summary: ev.summary || "", note: ev.note || "",
         costKind: (ev.costKind === "free" || ev.costKind === "paid" || ev.costKind === "unknown") ? ev.costKind : "unknown",
         costLabel: ev.costLabel || COST_LABEL[ev.costKind] || COST_LABEL.unknown,
+        added: ev.added || "",
+        deadline_iso: ev.deadline_iso || "",
+        remote: ev.remote === true,
         tracks: Array.isArray(ev.tracks) ? ev.tracks : []
       });
     });
@@ -574,7 +584,24 @@ footer a{color:var(--muted);text-decoration:none}
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   }
-  function isNew(item){ return !!item.added && item.added === todayISO(); }
+  var NEW_IDS = {};
+  function computeNewIds(){
+    NEW_IDS = {};
+    var all = [];
+    if(state.feed){
+      state.feed.items.forEach(function(it, i){ all.push({ id: it.id, added: it.added || "", opp: 1, pos: i }); });
+      state.feed.events.forEach(function(ev, i){ all.push({ id: ev.id, added: ev.added || "", opp: 0, pos: i }); });
+    }
+    var today = todayISO();
+    all = all.filter(function(x){ return x.added === today; });
+    all.sort(function(a, b){
+      if(a.added !== b.added) return a.added < b.added ? 1 : -1;
+      if(a.opp !== b.opp) return b.opp - a.opp;
+      return b.pos - a.pos;
+    });
+    all.slice(0, 3).forEach(function(x){ NEW_IDS[x.id] = 1; });
+  }
+  function isNew(item){ return !!NEW_IDS[item.id]; }
   function isOpen(item){
     if(!item || !item.deadline_iso) return true;
     return String(item.deadline_iso) >= todayISO();
@@ -596,7 +623,7 @@ footer a{color:var(--muted);text-decoration:none}
     return "يقفل بعد " + d + " أيام";
   }
   function shareItem(item){
-    var url = location.origin + location.pathname + "#" + encodeURIComponent(item.id);
+    var url = location.origin + location.pathname + "#" + item.id.replace(":", "/");
     var text = item.title + "\n" + url;
     if(navigator.share){ navigator.share({title: item.title, text: item.title, url: url}).catch(function(){}); return; }
     var done = function(){ toast("اتنسخ اللينك"); };
@@ -701,6 +728,7 @@ footer a{color:var(--muted);text-decoration:none}
   function render(){
     paintBrand();
     paintKindChips();
+    computeNewIds();
     var list = $("list");
     list.innerHTML = "";
     var items = currentList();
