@@ -141,6 +141,19 @@ section.hero{padding:16px 0 6px}
 .res-count:empty{display:none}
 .kchip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .kchip.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
+.kchip.rchip{margin-inline-start:auto;border-color:rgba(61,220,132,.35);color:var(--lime2)}
+.kchip.rchip.on{background:var(--lime);border-color:var(--lime);color:#0A1206}
+.applied{margin-top:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer}
+.applied.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
+.section-h{margin:18px 2px 8px;font-size:13px;font-weight:800;color:var(--lime2)}
+.section-h:first-child{margin-top:2px}
+.about-link{margin-inline-start:8px;background:transparent;border:0;color:var(--muted);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:0}
+.about-brand{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.about-logo{width:44px;height:44px;border-radius:14px;background:var(--lime);color:#0A1206;display:grid;place-items:center;font-weight:800;font-size:13px}
+.about-t b{display:block;font-size:17px}
+.about-t span{font-size:11px;color:var(--muted)}
+.about-sub{font-size:12.5px;color:var(--muted)}
+.about-num{text-align:center;font-size:11.5px;color:var(--muted);direction:ltr}
 .badge-new{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--lime);color:#0b120d;margin-inline-start:6px}
 .urg{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,170,60,.16);border:1px solid rgba(255,170,60,.45);color:#FFC46B;white-space:nowrap}
 .share{position:absolute;top:10px;inset-inline-start:12px;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:14px;cursor:pointer;padding:0}
@@ -284,11 +297,6 @@ footer a{color:var(--muted);text-decoration:none}
     <input class="q" id="q" type="search" placeholder="ابحث في الفرص" autocomplete="off">
     <div class="chips" id="kind-chips">
       <button class="kchip on" data-kind="">الكل</button>
-      <button class="kchip" data-kind="تدريب">تدريب</button>
-      <button class="kchip" data-kind="وظيفة">وظيفة</button>
-      <button class="kchip" data-kind="كورس">كورس</button>
-      <button class="kchip" data-kind="منحة">منحة</button>
-      <button class="kchip" data-kind="سفر">سفر</button>
     </div>
   </div>
   <p class="res-count" id="res-count"></p>
@@ -296,6 +304,7 @@ footer a{color:var(--muted);text-decoration:none}
   <main class="list" id="list"></main>
   <footer>
     <span id="foot-updated"></span>
+    <button class="about-link" id="about-link" type="button">عن التطبيق</button>
   </footer>
 </div>
 
@@ -330,6 +339,7 @@ footer a{color:var(--muted);text-decoration:none}
 
   var FEED_CACHE = "foras.feed.v2";
   var SAVED_KEY  = "foras.saved.v2";
+  var APPLIED_KEY = "foras.applied.v1";
   var IOS_KEY    = "foras.iosHint.v1";
   var TRACK_KEY  = "foras.track.v1";
 
@@ -359,7 +369,7 @@ footer a{color:var(--muted);text-decoration:none}
   var COST_LABEL = { free:"مجاني", paid:"مدفوع", unknown:"مش معلن" };
 
   var state = {
-    q: "", kind: "", feed:null, tab:"opps", saved:{}, fromCache:false, err:null };
+    q: "", kind: "", feed:null, tab:"opps", saved:{}, applied:{}, remoteOnly:false, fromCache:false, err:null };
 
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, txt){
@@ -418,6 +428,20 @@ footer a{color:var(--muted);text-decoration:none}
   }
   function persistSaved(){
     try{ localStorage.setItem(SAVED_KEY, JSON.stringify(state.saved)); }catch(e){}
+  }
+  function loadApplied(){
+    try{ state.applied = JSON.parse(localStorage.getItem(APPLIED_KEY) || "{}") || {}; }
+    catch(e){ state.applied = {}; }
+  }
+  function persistApplied(){
+    try{ localStorage.setItem(APPLIED_KEY, JSON.stringify(state.applied)); }catch(e){}
+  }
+  function isApplied(id){ return !!state.applied[id]; }
+  function toggleApplied(item){
+    if(isApplied(item.id)) delete state.applied[item.id];
+    else state.applied[item.id] = item;
+    persistApplied();
+    toast(isApplied(item.id) ? "اتسجلت في قدّمت" : "اتشالت من قدّمت");
   }
   function isSaved(id){ return !!state.saved[id]; }
   function toggleSave(item){
@@ -577,6 +601,7 @@ footer a{color:var(--muted);text-decoration:none}
   }
 
   function matchesQuery(item){
+    if(state.remoteOnly && item.remote !== true) return false;
     if(state.kind && (item.kind || "") !== state.kind) return false;
     var q = (state.q || "").trim().toLowerCase();
     if(!q) return true;
@@ -587,9 +612,27 @@ footer a{color:var(--muted);text-decoration:none}
   function currentList(){
     if(!state.feed) return [];
     if(state.tab === "opps") return state.feed.items.filter(matchesTrack).filter(matchesQuery);
-    if(state.tab === "events") return sortEvents(state.feed.events).filter(matchesTrack);
+    if(state.tab === "events") return sortEvents(state.feed.events).filter(matchesTrack).filter(function(e){ return !state.remoteOnly || e.remote === true; });
     var out = Object.keys(state.saved).map(function(k){ return state.saved[k]; });
     return out.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
+  }
+
+  var KIND_ORDER = ["تدريب","وظيفة","كورس","منحة","سفر"];
+  function kindsPresent(){
+    var seen = {};
+    (state.feed ? state.feed.items : []).filter(matchesTrack).forEach(function(i){ if(i.kind) seen[i.kind] = 1; });
+    return KIND_ORDER.filter(function(k){ return seen[k]; });
+  }
+  function paintKindChips(){
+    var box = $("kind-chips"); if(!box) return;
+    var kinds = kindsPresent();
+    if(state.kind && kinds.indexOf(state.kind) === -1) state.kind = "";
+    var out = ['<button class="kchip' + (state.kind === "" ? " on" : "") + '" data-kind="">الكل</button>'];
+    kinds.forEach(function(k){
+      out.push('<button class="kchip' + (state.kind === k ? " on" : "") + '" data-kind="' + k + '">' + k + '</button>');
+    });
+    out.push('<button class="kchip rchip' + (state.remoteOnly ? " on" : "") + '" id="chip-remote" type="button">عن بعد</button>');
+    box.innerHTML = out.join("");
   }
 
   function chipFor(item){
@@ -624,6 +667,14 @@ footer a{color:var(--muted);text-decoration:none}
     var noteTxt = item.type === "event" ? (item.note || item.summary) : item.note;
     if(noteTxt) card.appendChild(el("p", "note", noteTxt));
 
+    if(item.type !== "event"){
+      var ap = el("button", "applied" + (isApplied(item.id) ? " on" : ""), (isApplied(item.id) ? "☑ " : "☐ ") + "قدّمت");
+      ap.type = "button";
+      ap.setAttribute("aria-pressed", isApplied(item.id) ? "true" : "false");
+      ap.addEventListener("click", function(ev){ ev.stopPropagation(); toggleApplied(item); render(); });
+      card.appendChild(ap);
+    }
+
     var sh = el("button", "share");
     sh.type = "button";
     sh.setAttribute("aria-label", "مشاركة");
@@ -652,6 +703,7 @@ footer a{color:var(--muted);text-decoration:none}
 
   function render(){
     paintBrand();
+    paintKindChips();
     var list = $("list");
     list.innerHTML = "";
     var items = currentList();
@@ -670,12 +722,13 @@ footer a{color:var(--muted);text-decoration:none}
     $("hero-sub").textContent = titles[state.tab][1];
     $("filters").classList.toggle("show", state.tab === "opps");
 
-    if(!items.length){
+    var appliedList = state.tab === "saved" ? Object.keys(state.applied).map(function(k){ return state.applied[k]; }).filter(function(x){ return x.type !== "event" && !isSaved(x.id); }) : [];
+    if(!items.length && !appliedList.length){
       var e = el("div", "empty");
       if(state.tab === "saved"){
         e.appendChild(el("b", null, "مفيش حاجة محفوظة"));
         e.appendChild(el("span", null, "دوس على النجمة في أي فرصة أو إيفنت وهوظهر هنا."));
-      } else if(state.tab === "opps" && (state.q || state.kind)){
+      } else if(state.tab === "opps" && (state.q || state.kind || state.remoteOnly)){
         e.appendChild(el("b", null, "مفيش حاجة بالمواصفات دي"));
         e.appendChild(el("span", null, "جرّب كلمة تانية أو شيل الفلتر."));
         var clr = el("button", "act", "اعرض الكل");
@@ -683,7 +736,7 @@ footer a{color:var(--muted);text-decoration:none}
         clr.addEventListener("click", function(){
           state.q = ""; state.kind = "";
           var qq = $("q"); if(qq) qq.value = "";
-          Array.prototype.forEach.call(document.querySelectorAll("#kind-chips .kchip"), function(c){ c.classList.toggle("on", (c.getAttribute("data-kind")||"") === ""); });
+          state.remoteOnly = false;
           render();
         });
         e.appendChild(clr);
@@ -699,6 +752,11 @@ footer a{color:var(--muted);text-decoration:none}
       return;
     }
     var frag = document.createDocumentFragment();
+    if(appliedList.length){
+      frag.appendChild(el("h4", "section-h", "قدّمت عليها"));
+      appliedList.forEach(function(it){ frag.appendChild(cardFor(it)); });
+      if(items.length) frag.appendChild(el("h4", "section-h", "محفوظاتي"));
+    }
     items.forEach(function(it){ frag.appendChild(cardFor(it)); });
     list.appendChild(frag);
   }
@@ -813,6 +871,18 @@ footer a{color:var(--muted);text-decoration:none}
       b2.href = item.applyUrl; b2.target = "_blank"; b2.rel = "noopener noreferrer";
       actions.appendChild(b2);
     }
+    if(item.type !== "event"){
+      var apb = el("button", "btn ghost", isApplied(item.id) ? "شيل علامة «قدّمت»" : "قدّمت — سجّلها وتابع الرد");
+      apb.type = "button";
+      apb.addEventListener("click", function(){ toggleApplied(item); render(); openItem(item.id); });
+      actions.appendChild(apb);
+    }
+    if(item.type === "event" && item.date){
+      var cb = el("button", "btn ghost", "ضيف للتقويم");
+      cb.type = "button";
+      cb.addEventListener("click", function(){ addToCalendar(item); });
+      actions.appendChild(cb);
+    }
     if(actions.childNodes.length) sheet.appendChild(actions);
 
     $("sheet-wrap").classList.add("open");
@@ -820,6 +890,69 @@ footer a{color:var(--muted);text-decoration:none}
     document.body.style.overflow = "hidden";
     sheet.scrollTop = 0;
     try{ history.replaceState(null, "", "#" + item.id.replace(":", "/")); }catch(e){}
+  }
+
+  function icsText(v){
+    return String(v || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+  }
+  function addToCalendar(item){
+    var d = String(item.date || "").replace(/-/g, "");
+    if(d.length !== 8){ toast("مفيش موعد محدد"); return; }
+    var dt = new Date(item.date + "T00:00:00");
+    dt.setDate(dt.getDate() + 1);
+    var end = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, "0") + String(dt.getDate()).padStart(2, "0");
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    var body = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//foras//ar//AR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+      "UID:" + (item.id || d) + "@foras",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + d,
+      "DTEND;VALUE=DATE:" + end,
+      "SUMMARY:" + icsText(item.title),
+      "DESCRIPTION:" + icsText([item.summary, item.note, item.url].filter(Boolean).join("\n")),
+      "LOCATION:" + icsText(item.city || ""),
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "فرص - " + String(item.title || "ايفنت").slice(0, 40) + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 2000);
+    toast("اتضاف للتقويم");
+  }
+
+  function openAbout(){
+    var sheet = $("sheet");
+    sheet.innerHTML = "";
+    var head = el("div", "sheet-head");
+    var close = el("button", "close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "إغلاق");
+    close.addEventListener("click", closeSheet);
+    head.appendChild(close);
+    sheet.appendChild(head);
+    var brand = el("div", "about-brand");
+    brand.appendChild(el("div", "about-logo", "فرص"));
+    var bt = el("div", "about-t");
+    bt.appendChild(el("b", null, "فرص"));
+    bt.appendChild(el("span", null, "الإصدار 2.0.0"));
+    brand.appendChild(bt);
+    sheet.appendChild(brand);
+    sheet.appendChild(el("p", null, "تطبيق بيجيبلك كل يوم فرص التدريب والشغل والكورسات والمنح والسفر اللي تخص تخصصك، ومعاها الإيفنتات القريبة منك، وينبهك قبل ما المواعيد تقفل."));
+    sheet.appendChild(el("p", "about-sub", "الفرص بتتحدث يوميًا من صفحة فرص، ومفيش حسابات ولا بيانات بتتسجل — كل حاجة على موبايلك."));
+    sheet.appendChild(el("p", null, "التطبيق من عمل سيف صلاح. لو عندك مشكلة أو اقتراح، كلّمني على واتساب."));
+    var wa = el("a", "btn primary", "كلّمني على واتساب");
+    wa.href = "https://wa.me/201024784491";
+    wa.target = "_blank";
+    wa.rel = "noopener noreferrer";
+    sheet.appendChild(wa);
+    sheet.appendChild(el("p", "about-num", "+20 102 478 4491"));
+    $("sheet-wrap").classList.add("open");
+    $("sheet-wrap").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    sheet.scrollTop = 0;
   }
 
   function closeSheet(){
@@ -1024,6 +1157,7 @@ footer a{color:var(--muted);text-decoration:none}
 
   /* ==== الإقلاع ==== */
   loadSaved();
+  loadApplied();
   try{
     var qp = new URLSearchParams(location.search).get("tab");
     if(qp === "events" || qp === "saved" || qp === "opps"){
@@ -1038,14 +1172,15 @@ footer a{color:var(--muted);text-decoration:none}
     if(q) q.addEventListener("input", function(){ state.q = q.value; render(); });
     if(box) box.addEventListener("click", function(ev){
       var b = ev.target.closest(".kchip"); if(!b) return;
+      if(b.id === "chip-remote"){ state.remoteOnly = !state.remoteOnly; render(); return; }
       state.kind = b.getAttribute("data-kind") || "";
-      Array.prototype.forEach.call(box.querySelectorAll(".kchip"), function(c){ c.classList.toggle("on", c === b); });
       render();
     });
   })();
 
   if(!getTrack()) showOnboarding();
   $("settings").addEventListener("click", openSettings);
+  var aboutBtn = $("about-link"); if(aboutBtn) aboutBtn.addEventListener("click", openAbout);
   initIOSBanner();
   initAPK();
   window.addEventListener("online", function(){ loadFeed(true); });
