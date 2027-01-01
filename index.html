@@ -51,6 +51,7 @@ header h1{margin:0;font-size:26px;font-weight:700;line-height:1;letter-spacing:-
 .sech b{font-size:12px;font-weight:700;color:var(--sec)}
 .sech span{font-size:10.5px;color:var(--muted);background:var(--chipFill);border:1px solid var(--chipBorder);border-radius:999px;padding:1px 7px;min-width:18px;text-align:center}
 .sech:not(:first-child){padding-top:12px}
+.tn{font-size:11px;color:var(--muted);padding:2px 2px 0;line-height:1.5}
 .a2hs{display:flex;align-items:center;gap:9px;margin:10px 18px 0;padding:9px 11px;background:#0C1118;border:1px solid #1B2530;border-radius:14px;box-shadow:0 3px 8px -6px #000,inset 0 1px 0 rgba(255,255,255,.05);font-size:11.5px;line-height:1.45;color:var(--sec)}
 .a2hs[hidden]{display:none}
 .a2hs svg{flex:0 0 auto;color:var(--sec)}
@@ -263,6 +264,11 @@ function migrateStore(){
   if(b.changed){K.applied=b.out;save("foras.applied",K.applied)}
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function isoDaysAgo(n){
+  var d=new Date(Date.now()-n*86400000);
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+  catch(e){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+}
 function todayISO(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
 function arDate(iso){if(!iso)return"";var p=String(iso).split("-");if(p.length<3)return iso;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d)return iso;var dt=new Date(Date.UTC(y,m-1,d,12));return WD[dt.getUTCDay()]+" "+ar(d)+" "+(MONTHS[m-1]||"")}
 function arTime(iso){if(!iso)return"";var d=new Date(iso);if(isNaN(d))return"";try{var f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).formatToParts(d);var h="",mi="",ap="";f.forEach(function(x){if(x.type==="hour")h=x.value;if(x.type==="minute")mi=x.value;if(x.type==="dayPeriod")ap=x.value});return ar(h)+":"+ar(mi)+" "+(/pm|م/i.test(ap)?"م":"ص")}catch(e){return""}}
@@ -280,6 +286,7 @@ return f}
 
 var BASE_N=0;   // size of the matching set the dot rule divides by
 function searchText(x){return ((x.title||"")+" "+(x.note||"")+" "+(x.summary||"")+" "+(x.where||"")).toLowerCase()}
+var TODAY_NOTE="";
 function sortItems(list){
   return list.slice().sort(function(a,b){
     var ka=KIND_RANK[a.kind],kb=KIND_RANK[b.kind];
@@ -305,7 +312,18 @@ function visible(){
     if(S.remote)all=all.filter(function(x){return x.remote});
     if(S.q){var q=S.q.trim().toLowerCase();all=all.filter(function(x){return searchText(x).indexOf(q)>-1})}
     BASE_N=all.length;
-    if(S.tab==="today")out=all.filter(function(x){return !x.added||x.added===t});
+    TODAY_NOTE="";
+    if(S.tab==="today"){
+      out=all.filter(function(x){return !x.added||x.added===t});
+      if(!out.length){
+        // A day with no arrivals must not open on an empty screen: fall back to the
+        // last week, and to everything if even that week is empty.
+        var cut=isoDaysAgo(7);
+        out=all.filter(function(x){return x.added&&x.added>=cut});
+        TODAY_NOTE=out.length?"مفيش جديد النهاردة — دي آخر اللي نزل":"مفيش جديد في آخر ٧ أيام — دي كل الفرص";
+        if(!out.length)out=all.slice();
+      }
+    }
     else if(S.tab==="log")out=all;
     else out=all.filter(function(x){return K.saved.indexOf(keyOf(x))>-1});
     out=sortItems(out);
@@ -400,6 +418,7 @@ function render(){
     else if(isE){html='<div class="empty"><b>مفيش إيفنتات</b>أول ما ينزل إيفنت يخصك هتلاقيه هنا</div>'}
     else{html='<div class="empty"><b>مفيش حاجات جديدة لتخصصك دلوقتي</b>أول ما ينزل جديد يخصك هتلاقيه هنا</div>'}
   }
+  if(S.tab==="today"&&TODAY_NOTE&&n)html='<div class="tn">'+TODAY_NOTE+'</div>'+html;
   $("list").innerHTML=html;
   hydrateImages();
   $("cnt").textContent=ar(n);
