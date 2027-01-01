@@ -46,5 +46,17 @@
       if (boot) boot.remove();
     });
   </script>
+  <script>
+    // Offline shell. Inside sw.js the feed and the version file stay
+    // network-first, so this never trades a fresh opportunity for offline.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker
+          .register('sw.js', { scope: './', updateViaCache: 'none' })
+          .then(function (reg) { reg.update(); })
+          .catch(function () { /* the site works without it */ });
+      });
+    }
+  </script>
 </body>
 </html>
