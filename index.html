@@ -180,7 +180,8 @@ nav{position:fixed;inset-inline:0;bottom:0;background:var(--bgNav);border-top:1p
 <script>
 (function(){
 "use strict";
-var FEED="https://seafkalifa.github.io/opportunities/feed.json";
+var FEED="feed.json";                      /* same origin: copied next to the site by the deploy pipeline */
+var FEED_REMOTE="https://seafkalifa.github.io/opportunities/feed.json"; /* only if the local copy is missing */
 var K={today:localStorage.getItem("foras.track")||"",sub:localStorage.getItem("foras.sub")||"",
 saved:JSON.parse(localStorage.getItem("foras.saved")||"[]"),applied:JSON.parse(localStorage.getItem("foras.applied")||"[]")};
 var S={feed:null,tab:"today",kind:"",remote:false,q:"",items:[],events:[]};
@@ -318,9 +319,16 @@ function boot(){
   var cached=null;
   try{cached=JSON.parse(localStorage.getItem("foras.feed")||"null")}catch(e){}
   if(cached&&cached.items){S.feed=norm(cached);apply()}
-  fetch(FEED,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-    S.feed=norm(d);try{localStorage.setItem("foras.feed",JSON.stringify(d))}catch(e){}
-    apply();
+  function getFeed(url){
+    // Normal caching: a return visit gets the browser's copy (or a tiny 304).
+    // No no-store, no cross-origin handshake.
+    return fetch(url,{cache:"default"}).then(function(r){if(!r.ok)throw 0;return r.json()});
+  }
+  getFeed(FEED).catch(function(){return getFeed(FEED_REMOTE)}).then(function(d){
+    var fresh=(d&&d.updated)||"";
+    var shown=(S.feed&&S.feed.updated)||"";
+    try{localStorage.setItem("foras.feed",JSON.stringify(d))}catch(e){}
+    if(!S.feed||fresh!==shown){S.feed=norm(d);apply()}
   }).catch(function(){if(!S.feed){$("list").innerHTML='<div class="empty"><b>مش قادرين نجيب القائمة</b>اتأكد من النت وجرّب تاني</div>';$("updated").textContent="مفيش اتصال"}});
   fetch("version.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){
     if(!v||!v.apkUrl)return;
