@@ -1,6 +1,10 @@
 {
  "items": [
   {
+   "title": "رواد مصر الرقمية DEPI - الدورة السادسة",
+   "image": "https://images.pexels.com/photos/5380649/pexels-photo-5380649.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
    "title": "ITIDA Gigs - الدورة الثانية",
    "image": "https://sprints.ai/assets/default/img/itida-gigs/freelancer-hero.jpg"
   },
@@ -9,12 +13,68 @@
    "image": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/37d55b0f-dedd-41ca-a33d-65c01569816b/image.png"
   },
   {
+   "title": "خريطة طريق مهندس الأتمتة الصناعية",
+   "image": "https://images.pexels.com/photos/8438865/pexels-photo-8438865.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Embedded C: أساسيات الهاردوير وكتابة Device Drivers",
+   "image": "https://images.pexels.com/photos/9242887/pexels-photo-9242887.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "ميكاترونكس وتحكم آلي بشهادات سيمنس (SMSCP / SITRAIN)",
+   "image": "https://images.pexels.com/photos/11951215/pexels-photo-11951215.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "التدريب الصيفي في المعهد القومي للاتصالات (مسار الإلكترونيات)",
+   "image": "https://images.pexels.com/photos/5554948/pexels-photo-5554948.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "برنامج تطوير طلاب الجامعات والتدريب الصيفي في السويدي إلكتريك",
+   "image": "https://images.pexels.com/photos/8514628/pexels-photo-8514628.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تدريب هندسة سيارات في ورش بورش وهارلي ديفيدسون وسكانيا",
+   "image": "https://images.pexels.com/photos/33814734/pexels-photo-33814734.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
    "title": "دبلومة السيارات الشاملة — ميكانيكا وكهرباء وتشخيص أعطال",
    "image": "https://www.engovationeg.org/landings/autodiploma/g1.webp?dpl=dpl_9jg2Eoq3nYzS4dWkxG5S2XBB6315"
   },
   {
+   "title": "الدبلومة الشاملة في الطاقة الشمسية (أونلاين)",
+   "image": "https://images.pexels.com/photos/12243093/pexels-photo-12243093.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "البرامج التدريبية في هيئة الطاقة الجديدة والمتجددة (NREA)",
+   "image": "https://images.pexels.com/photos/12606669/pexels-photo-12606669.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "التدريب الصيفي «مصادر الطاقات المتجددة» لطلاب الهندسة",
+   "image": "https://images.pexels.com/photos/32408717/pexels-photo-32408717.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "AWS Educate — كورسات سحابة مجانية بشهادات",
+   "image": "https://images.pexels.com/photos/5480781/pexels-photo-5480781.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
    "title": "Microsoft Learn Student Ambassadors",
    "image": "https://images.mvp.microsoft.com//LearnStudentAmbs_small.JPG"
+  },
+  {
+   "title": "Google Skills — مسارات وشهادات مهارات",
+   "image": "https://images.pexels.com/photos/5905878/pexels-photo-5905878.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "أساسيات شبكات الحاسب — مهارة-تك",
+   "image": "https://images.pexels.com/photos/4864249/pexels-photo-4864249.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مقدمة إنترنت الأشياء — سلسلة مكونات القيمة",
+   "image": "https://images.pexels.com/photos/2105927/pexels-photo-2105927.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تعلم البرمجة بلغة C من البداية للاحتراف",
+   "image": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600"
   },
   {
    "title": "Global UGRAD 2027–2028 — فصل دراسي مجاني في أمريكا",
@@ -33,12 +93,172 @@
    "image": "https://san3aacademy.com/images/og/photos/bc-iot-block-coding-sensors.jpg"
   },
   {
+   "title": "تصميم الدوائر المتكاملة التناظرية (CMOS Analog IC Design)",
+   "image": "https://images.pexels.com/photos/8108651/pexels-photo-8108651.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "كورس تكنولوجيا السيارات الكهربائية — Rally Group Academy",
+   "image": "https://images.pexels.com/photos/37177070/pexels-photo-37177070.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "بطاريات الجهد العالي للسيارات الكهربائية — مستوى متقدم",
+   "image": "https://images.pexels.com/photos/36594160/pexels-photo-36594160.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "كورس مهندس استقبال ورش السيارات — Rally Group Academy",
+   "image": "https://images.pexels.com/photos/4895420/pexels-photo-4895420.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "E-Mobility Smart Solutions — جلسة من Vector",
+   "image": "https://images.pexels.com/photos/4678065/pexels-photo-4678065.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Schneider Electric Global Student Experience",
+   "image": "https://images.pexels.com/photos/12956302/pexels-photo-12956302.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "كورسات هندسة الطاقة الشمسية على edX",
+   "image": "https://images.pexels.com/photos/33379364/pexels-photo-33379364.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "منحة الحكومة التركية للبكالوريوس (Türkiye Bursları) 2027",
+   "image": "https://images.pexels.com/photos/5553635/pexels-photo-5553635.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "منحة المجر الحكومية Stipendium Hungaricum 2027/2028",
+   "image": "https://images.pexels.com/photos/37368295/pexels-photo-37368295.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "منح الحكومة الصينية للبكالوريوس 2027/2028 (عن طريق البعثات)",
+   "image": "https://images.pexels.com/photos/6147143/pexels-photo-6147143.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "منح جامعة خليفة (أبوظبي) للبكالوريوس — قبول خريف ٢٠٢٧",
+   "image": "https://images.pexels.com/photos/7972324/pexels-photo-7972324.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تدريب ريا الشتوي Explore Winter Internship 2027",
+   "image": "https://images.pexels.com/photos/7693692/pexels-photo-7693692.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "برنامج Next Gen Catalyst في بيتي مصر — ٦ شهور",
+   "image": "https://images.pexels.com/photos/8463151/pexels-photo-8463151.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تدريب أونلاين في تطوير البرمجيات والـAI — Lamdax",
+   "image": "https://images.pexels.com/photos/2004161/pexels-photo-2004161.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تدريب مهندس بيانات (Databricks) — IBM مصر",
+   "image": "https://images.pexels.com/photos/6248959/pexels-photo-6248959.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "وسم بيانات LiDAR أونلاين — T63",
+   "image": "https://images.pexels.com/photos/41389974/pexels-photo-41389974.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مُقيّم جودة عربي — TELUS Digital (دوام جزئي)",
+   "image": "https://images.pexels.com/photos/3987066/pexels-photo-3987066.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "ممثل خدمة عملاء إنجليزي — Concentrix (من البيت)",
+   "image": "https://images.pexels.com/photos/7681839/pexels-photo-7681839.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "دعم عملاء فينتك إنجليزي — Concentrix (من البيت)",
+   "image": "https://images.pexels.com/photos/8204317/pexels-photo-8204317.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "برنامج Graduate In Training — سوفت وير مدمج في فاليو",
+   "image": "https://images.pexels.com/photos/4116172/pexels-photo-4116172.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "برنامج Future Energy للخريجين (فني) — سيمنس إنرجي مصر",
+   "image": "https://images.pexels.com/photos/11924298/pexels-photo-11924298.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مهندس أنظمة مبتدئ (Junior Application Engineer) — شنايدر إلكتريك",
+   "image": "https://images.pexels.com/photos/31321056/pexels-photo-31321056.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "تدريب أنظمة القوى — دوام جزئي في سيمنس للصناعة، القاهرة",
+   "image": "https://images.pexels.com/photos/7763083/pexels-photo-7763083.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مهندس تطبيقات سوفت وير أول — Turbomachinery Controls في شنايدر",
+   "image": "https://images.pexels.com/photos/3862132/pexels-photo-3862132.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مهندس SRE أول — Valeo GISACC",
+   "image": "https://images.pexels.com/photos/37730212/pexels-photo-37730212.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
    "title": "One Future Conference — جنيف ٢٠٢٧ (١٠٠ مقعد ممول)",
    "image": "https://one-future.org/wp-content/uploads/2026/11/One-Future-Conference-switzerland-2027.jpg"
   },
   {
+   "title": "St. Gallen Symposium — مسابقة الأفكار العالمية ٢٠٢٧",
+   "image": "https://images.pexels.com/photos/26202153/pexels-photo-26202153.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "InnovEgypt شتاء ٢٠٢٧ — ابتكار وريادة أعمال من TIEC/إيتيدا",
+   "image": "https://images.pexels.com/photos/6326260/pexels-photo-6326260.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مهارة تك — أكاديمية الأمن السيبراني للمبتدئين (ITI)",
+   "image": "https://images.pexels.com/photos/10892979/pexels-photo-10892979.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "مقدمة في الأمن السيبراني — Cisco Networking Academy",
+   "image": "https://images.pexels.com/photos/5483248/pexels-photo-5483248.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Python Essentials 1 — سيسكو",
+   "image": "https://images.pexels.com/photos/41389978/pexels-photo-41389978.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
    "title": "Linux Unhatched — أساسيات لينكس في ٨ ساعات",
    "image": "https://netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/6851b848-bfec-40de-8e70-19d2f5d0cb23/image.png"
+  },
+  {
+   "title": "Azure Fundamentals — مسار مايكروسوفت المجاني",
+   "image": "https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Learn Python — كاجل (٥ ساعات بشهادة)",
+   "image": "https://images.pexels.com/photos/5831343/pexels-photo-5831343.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Web Design with HTML وCSS وJavaScript — freeCodeCamp",
+   "image": "https://images.pexels.com/photos/7241619/pexels-photo-7241619.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "CS50x — مقدمة علوم الحاسب من هارفارد",
+   "image": "https://images.pexels.com/photos/5311453/pexels-photo-5311453.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "CS50P — مقدمة البرمجة ببايثون من هارفارد",
+   "image": "https://images.pexels.com/photos/1089438/pexels-photo-1089438.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Intro to Machine Learning — كاجل",
+   "image": "https://images.pexels.com/photos/5473955/pexels-photo-5473955.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "Elements of AI — مقدمة الذكاء الاصطناعي من جامعة هلسنكي",
+   "image": "https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "أساسيات البيانات في Azure — مسار مايكروسوفت",
+   "image": "https://images.pexels.com/photos/7580792/pexels-photo-7580792.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "أساسيات DevOps — مسار مايكروسوفت (AZ-2008)",
+   "image": "https://images.pexels.com/photos/17489157/pexels-photo-17489157.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  {
+   "title": "أساسيات تجربة المستخدم — Google UX على Coursera",
+   "image": "https://images.pexels.com/photos/196644/pexels-photo-196644.jpeg?auto=compress&cs=tinysrgb&w=1600"
   }
  ]
 }
