@@ -759,7 +759,7 @@ footer a{color:var(--muted);text-decoration:none}
     $("apk-label").textContent = APK_LABEL;
     $("apk-sub").textContent = APK_SUB;
     a.classList.add("show");
-    if(APK_URL){ a.href = APK_URL; }
+    if(APK_URL){ a.href = APK_URL; a.setAttribute("download", "فرص.apk"); }
     else {
       a.href = "#";
       a.addEventListener("click", function(ev){
