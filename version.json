@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "2.0.6",
+  "versionCode": 10,
+  "versionName": "2.0.8",
   "apkUrl": "foras-arm64.apk",
   "apkUrl32": "foras-armeabi-v7a.apk",
   "notes": "",
-  "publishedAt": "2027-01-01T19:15:15+02:00"
+  "publishedAt": "2027-01-01T19:49:31+02:00"
 }
