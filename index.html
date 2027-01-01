@@ -94,14 +94,14 @@ nav{position:fixed;inset-inline:0;bottom:0;background:var(--bgNav);border-top:1p
 .sheet{position:fixed;inset:0;z-index:70;display:none}
 .sheet.open{display:block}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-.sbody{position:absolute;inset-inline:0;bottom:0;max-height:88vh;overflow-y:auto;background:#0F151C;border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+.sbody{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);max-height:88vh;overflow-y:auto;background:#0F151C;border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));animation:up .2s ease-out;box-sizing:border-box}
 @keyframes up{from{transform:translateY(20px);opacity:.7}to{transform:none;opacity:1}}
 .grab{width:44px;height:4px;border-radius:4px;background:var(--hairline);margin:0 auto 16px}
 .sbody h3{margin:0 0 10px;font-size:21px;font-weight:700;line-height:1.35}
 .sbody p{margin:0 0 10px;font-size:13.5px;line-height:1.7;color:var(--sec)}
 .sbody h4{margin:16px 0 6px;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.3px}
 .facts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:0;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:0;margin-top:10px;box-sizing:border-box;cursor:pointer}
 .btn.p{background:var(--accent);color:var(--onAccent)}
 .btn.s{background:var(--actionFill);color:var(--text)}
 .x{position:absolute;top:12px;inset-inline-end:16px;width:32px;height:32px;border-radius:10px;border:1px solid var(--cardBorder);background:var(--surface);color:var(--text);font-size:17px;line-height:1;cursor:pointer}
@@ -201,7 +201,7 @@ function idFor(url,title){
   return h.toString(36).padStart(7,"0");
 }
 var SHARE_BASE="https://foras-app.pages.dev/p/";
-function pageUrl(x){return SHARE_BASE+(x.id||idFor(x.url,x.title))+".html"}
+function pageUrl(x){return SHARE_BASE+(x.id||idFor(x.url,x.title))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function todayISO(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
 function arDate(iso){if(!iso)return"";var p=String(iso).split("-");if(p.length<3)return iso;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d)return iso;var dt=new Date(Date.UTC(y,m-1,d,12));return WD[dt.getUTCDay()]+" "+ar(d)+" "+(MONTHS[m-1]||"")}
@@ -343,8 +343,18 @@ function buildKinds(){
 }
 function shareItem(x){
   var url=pageUrl(x), title=x.title, text=title+" — فرص";
-  if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(){})}
-  else{window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}
+  function viaWhatsApp(){window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}
+  function fallback(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){toast("اتنسخ لينك الفرصة")},viaWhatsApp);
+    }else viaWhatsApp();
+  }
+  if(navigator.share){
+    navigator.share({title:title,text:text,url:url}).catch(function(e){
+      if(e&&e.name==="AbortError")return;
+      fallback();
+    });
+  }else viaWhatsApp();
 }
 function findByKey(k){var t=k.slice(-1),i=+k.slice(0,-1);var src=t==="e"?S.feed.events:S.feed.items;return src&&src[i]?src[i]:null}
 function openDetail(x){
