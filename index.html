@@ -140,6 +140,9 @@ section.hero{padding:16px 0 6px}
 .kchip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .kchip.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
 .badge-new{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--lime);color:#0b120d;margin-inline-start:6px}
+.urg{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,170,60,.16);border:1px solid rgba(255,170,60,.45);color:#FFC46B;white-space:nowrap}
+.share{position:absolute;top:10px;inset-inline-start:12px;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:14px;cursor:pointer;padding:0}
+.empty .act{margin-top:12px;padding:9px 14px;border-radius:12px;border:1px solid rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .apk-alt a{color:var(--muted);text-decoration:underline}
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
 .sheet-wrap.open{display:block}
@@ -529,6 +532,30 @@ footer a{color:var(--muted);text-decoration:none}
   }
   function isNew(item){ return !!item.added && item.added === todayISO(); }
 
+  function daysLeft(iso){
+    if(!iso) return null;
+    var t = new Date(iso + "T00:00:00");
+    if(isNaN(t)) return null;
+    var now = new Date(); now.setHours(0,0,0,0);
+    return Math.round((t - now) / 86400000);
+  }
+  function urgencyLabel(item){
+    var d = daysLeft(item.deadline_iso);
+    if(d === null || d < 0 || d > 7) return null;
+    if(d === 0) return "آخر يوم";
+    if(d === 1) return "يقفل بكره";
+    if(d === 2) return "يقفل بعد يومين";
+    return "يقفل بعد " + d + " أيام";
+  }
+  function shareItem(item){
+    var url = location.origin + location.pathname + "#" + encodeURIComponent(item.id);
+    var text = item.title + "\n" + url;
+    if(navigator.share){ navigator.share({title: item.title, text: item.title, url: url}).catch(function(){}); return; }
+    var done = function(){ toast("اتنسخ اللينك"); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, function(){ window.prompt("انسخ اللينك", url); }); }
+    else { window.prompt("انسخ اللينك", url); }
+  }
+
   function matchesQuery(item){
     if(state.kind && (item.kind || "") !== state.kind) return false;
     var q = (state.q || "").trim().toLowerCase();
@@ -562,6 +589,8 @@ footer a{color:var(--muted);text-decoration:none}
     } else {
       top.appendChild(el("span", "kind", item.kind || "فرصة"));
     }
+    var urg = urgencyLabel(item);
+    if(urg) top.appendChild(el("span", "urg", urg));
     card.appendChild(top);
     var h3 = el("h3", null, item.title);
     if(isNew(item)) h3.appendChild(el("span", "badge-new", "جديد"));
@@ -574,6 +603,13 @@ footer a{color:var(--muted);text-decoration:none}
     }
     var noteTxt = item.type === "event" ? (item.note || item.summary) : item.note;
     if(noteTxt) card.appendChild(el("p", "note", noteTxt));
+
+    var sh = el("button", "share");
+    sh.type = "button";
+    sh.setAttribute("aria-label", "مشاركة");
+    sh.textContent = "↗";
+    sh.addEventListener("click", function(ev){ ev.stopPropagation(); shareItem(item); });
+    card.appendChild(sh);
 
     var b = el("button", "save");
     b.type = "button";
@@ -613,9 +649,29 @@ footer a{color:var(--muted);text-decoration:none}
 
     if(!items.length){
       var e = el("div", "empty");
-      var b = el("b", null, state.tab === "saved" ? "مفيش حاجة محفوظة" : "مفيش حاجة هنا");
-      e.appendChild(b);
-      e.appendChild(el("span", null, state.tab === "saved" ? "دوس على النجمة في أي فرصة أو إيفنت وهوظهر هنا." : "جرّب تحديث القائمة."));
+      if(state.tab === "saved"){
+        e.appendChild(el("b", null, "مفيش حاجة محفوظة"));
+        e.appendChild(el("span", null, "دوس على النجمة في أي فرصة أو إيفنت وهوظهر هنا."));
+      } else if(state.tab === "opps" && (state.q || state.kind)){
+        e.appendChild(el("b", null, "مفيش حاجة بالمواصفات دي"));
+        e.appendChild(el("span", null, "جرّب كلمة تانية أو شيل الفلتر."));
+        var clr = el("button", "act", "اعرض الكل");
+        clr.type = "button";
+        clr.addEventListener("click", function(){
+          state.q = ""; state.kind = "";
+          var qq = $("q"); if(qq) qq.value = "";
+          Array.prototype.forEach.call(document.querySelectorAll("#kind-chips .kchip"), function(c){ c.classList.toggle("on", (c.getAttribute("data-kind")||"") === ""); });
+          render();
+        });
+        e.appendChild(clr);
+      } else {
+        e.appendChild(el("b", null, "مفيش حاجات جديدة لتخصصك دلوقتي"));
+        e.appendChild(el("span", null, "جرّب تحديث القائمة، أو شوف كل التخصصات."));
+        var all = el("button", "act", "اعرض كل التخصصات");
+        all.type = "button";
+        all.addEventListener("click", function(){ setTrack(""); render(); });
+        e.appendChild(all);
+      }
       list.appendChild(e);
       return;
     }
@@ -677,6 +733,14 @@ footer a{color:var(--muted);text-decoration:none}
       render();
     });
     head.appendChild(sv);
+
+    var shs = el("button", "save");
+    shs.type = "button";
+    shs.setAttribute("aria-label", "مشاركة");
+    shs.textContent = "↗";
+    shs.addEventListener("click", function(){ shareItem(item); });
+    head.appendChild(shs);
+
     sheet.appendChild(head);
 
     sheet.appendChild(el("h2", null, item.title));
