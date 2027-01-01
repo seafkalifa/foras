@@ -66,6 +66,10 @@ header h1{margin:0;font-size:26px;font-weight:700;line-height:1;letter-spacing:-
 .card.soon{border-color:rgba(183,242,76,.34);
  box-shadow:0 26px 44px -26px #000,0 2px 0 rgba(255,255,255,.02),inset 0 1.5px 0 rgba(183,242,76,.16),inset 0 -1px 0 rgba(0,0,0,.6)}
 .cbody{padding:13px 15px 11px}
+.evimg{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#0E141B,#0A0F15);border-radius:25px 25px 0 0}
+.evimg img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.evimg.wide{background:#080C11}
+.evimg.wide img{object-fit:contain}
 .ctop{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;color:var(--sec)}
 .ctop .acts{margin-inline-start:auto;display:flex;gap:2px;color:var(--muted)}
 .ctop .bmk{width:30px;height:30px;margin:-8px -6px 0 0}
@@ -270,8 +274,8 @@ function subLabel(c){for(var i=0;i<SUBS.length;i++)if(SUBS[i][0]===c)return SUBS
 function toast(m){var t=$("tmsg");t.textContent=m;t.className="on";clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=""},1700)}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function norm(d){var f={updated:d.updated||"",items:[],events:[]};
-(d.items||[]).forEach(function(x,i){f.items.push({i:i,t:"o",id:x.id||"",title:x.title||"",kind:x.kind||"",where:x.where||"",deadline:x.deadline||"",deadline_iso:x.deadline_iso||"",url:x.url||"",note:x.note||"",summary:x.summary||"",added:x.added||"",remote:!!x.remote,checked:x.checked||"",tracks:x.tracks||[]})});
-(d.events||[]).forEach(function(x,i){f.events.push({i:i,t:"e",id:x.id||"",title:x.title||"",city:x.city||"",date:x.date||"",url:x.url||"",applyUrl:x.applyUrl||"",speaker:x.speaker||"",summary:x.summary||"",note:x.note||"",costKind:x.costKind||"unknown",costLabel:x.costLabel||"",added:x.added||"",tracks:x.tracks||[]})});
+(d.items||[]).forEach(function(x,i){f.items.push({i:i,t:"o",id:x.id||"",title:x.title||"",kind:x.kind||"",where:x.where||"",deadline:x.deadline||"",deadline_iso:x.deadline_iso||"",url:x.url||"",note:x.note||"",summary:x.summary||"",added:x.added||"",remote:!!x.remote,checked:x.checked||"",image:x.image||"",tracks:x.tracks||[]})});
+(d.events||[]).forEach(function(x,i){f.events.push({i:i,t:"e",id:x.id||"",title:x.title||"",city:x.city||"",date:x.date||"",url:x.url||"",applyUrl:x.applyUrl||"",speaker:x.speaker||"",summary:x.summary||"",note:x.note||"",costKind:x.costKind||"unknown",costLabel:x.costLabel||"",added:x.added||"",image:x.image||"",tracks:x.tracks||[]})});
 return f}
 
 var BASE_N=0;   // size of the matching set the dot rule divides by
@@ -338,6 +342,7 @@ function cardHTML(x){
     if(x.date)badges+='<span class="pill f" style="color:#93A6B8;background:#93A6B81f;border-color:#93A6B84d">'+esc(arDate(x.date))+'</span>';
     var ebody=x.summary||x.note;
     return '<article class="card" data-key="'+key+'" data-t="e" data-i="'+x.i+'">'+
+      (x.image?'<div class="evimg" data-src="'+esc(x.image)+'"></div>':'')+
       '<div class="cbody"><div class="ctop"><div class="badges">'+(isNew?'<span class="pill new">جديد</span>':'')+badges+'</div>'+
       '<span class="acts">'+shareBtn+saveBtn+'</span></div>'+
       '<h3 style="margin-top:11px">'+esc(x.title)+'</h3>'+
@@ -395,6 +400,7 @@ function render(){
     else{html='<div class="empty"><b>مفيش حاجات جديدة لتخصصك دلوقتي</b>أول ما ينزل جديد يخصك هتلاقيه هنا</div>'}
   }
   $("list").innerHTML=html;
+  hydrateImages();
   $("cnt").textContent=ar(n);
   $("unit").textContent=isE?unitWord(n,"إيفنت","إيفنتين","إيفنتات","إيفنت"):unitWord(n,"فرصة","فرصتين","فرص","فرصة");
   var rs=$("res");
@@ -409,6 +415,25 @@ function render(){
 // 3–10 take the paucal form, 11+ the singular, exactly as Arabic counts them
 function unitWord(n,one,two,few,many){if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return few;return many}
 function resultsLabel(n){if(n===1)return"نتيجة واحدة";if(n===2)return"نتيجتين";if(n>=3&&n<=10)return ar(n)+" نتائج";return ar(n)+" نتيجة"}
+function hydrateImages(){
+  // Space is reserved by the aspect-ratio box, so a slow image cannot push the list
+  // around. A missing or broken image removes the box entirely: no hole, no broken icon.
+  var nodes=$("list").querySelectorAll(".evimg[data-src]");
+  Array.prototype.forEach.call(nodes,function(el){
+    var src=el.getAttribute("data-src");
+    if(!src){if(el.parentNode)el.parentNode.removeChild(el);return}
+    var im=new Image();
+    im.alt="";
+    im.onload=function(){
+      // A banner much wider than 16:9 loses its edges to a cover crop, so it is shown
+      // whole on a panel-coloured bed instead of being sliced.
+      if(im.naturalWidth&&im.naturalHeight&&im.naturalWidth/im.naturalHeight>3.4)el.classList.add("wide");
+      el.appendChild(im);el.classList.add("on");
+    };
+    im.onerror=function(){if(el.parentNode)el.parentNode.removeChild(el)};
+    im.src=src;
+  });
+}
 function syncChrome(isE){
   $("kinds").hidden=isE;
   $("qbtn").hidden=isE;
