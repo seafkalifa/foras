@@ -1,0 +1,94 @@
+# فحص صحة «فرص»: بيتشغل على كل push، وكل ٦ ساعات، ويدوي.
+# لو فيه أي خطأ: الـjob بيفشل (GitHub بيبعت ميل لصاحب الريبو)، وبيتفتح/بيتحدّث
+# issue اسمه «🔴 فرص — فحص فاشل». مفيش فشل صامت.
+name: health
+
+on:
+  push:
+  schedule:
+    - cron: "0 */6 * * *"   # كل ٦ ساعات UTC (١١:٠٠ و٥:٠٠ و١١:٠٠ و٥:٠٠ بتوقيت القاهرة)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    name: فحص الـfeed والروابط
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: فحص الحقول والتواريخ والروابط
+        env:
+          FEED_URL: https://seafkalifa.github.io/opportunities/feed.json
+          MAX_AGE_HOURS: "48"
+          STALE_DAYS: "14"
+        working-directory: monitoring
+        run: node scripts/check-feed.mjs | tee feed-report.md
+      - name: حفظ التقرير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feed-report
+          path: monitoring/feed-report.md
+
+  site:
+    name: فحص الموقع في متصفح حقيقي
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: تنزيل المتصفح
+        run: |
+          npm i --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: دوس على الفلاتر والتابات وقارن
+        env:
+          SITE_URL: https://seafkalifa.github.io/foras/
+          FEED_URL: https://seafkalifa.github.io/opportunities/feed.json
+          SHOTS_DIR: shots
+        working-directory: monitoring
+        run: node scripts/check-site.mjs | tee site-report.md
+      - name: حفظ الصور والتقرير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-report
+          path: |
+            monitoring/site-report.md
+            monitoring/shots/
+
+  alert:
+    name: تنبيه
+    needs: [feed, site]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: افتح أو حدّث issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -e
+          TITLE="🔴 فرص — فحص فاشل"
+          BODY="الفحص فشل في $(date -u '+%Y-%m-%d %H:%M UTC').
+          التفاصيل والصور في الـrun: $RUN_URL
+
+          الحقول اللي بتتفحص: الحقول المطلوبة لكل نوع، صحة التواريخ، ميعاد فات ولسه منشور، الروابط الميتة، وفلاتر الموقع نفسها."
+          EXISTING=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=health --jq '.[0].number' || true)
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh api -X POST "repos/$REPO/issues/$EXISTING/comments" -f body="$BODY"
+          else
+            gh api -X POST "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f labels[]=health
+          fi
