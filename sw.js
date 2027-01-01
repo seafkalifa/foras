@@ -1,82 +1,131 @@
-/* Bump BUILD on every deploy: the cache name carries it, so a new deploy
-   installs a fresh cache and the activate step wipes every older one. */
-var BUILD = "2027-01-01-12";
-var V = "foras-" + BUILD;
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./icon-maskable-512.png"];
+/* Foras service worker.
+ *
+ * Two rules, in this order:
+ *   1. feed.json and version.json are NETWORK-FIRST. They are only ever read
+ *      from the cache when the network fails. A stale opportunity list is worse
+ *      than no offline support.
+ *   2. Everything else is the app shell: cached per build, so the site opens
+ *      offline. The cache name carries the build id, so a new build always
+ *      starts from an empty cache instead of serving yesterday's JavaScript.
+ *
+ * 2cb9c5ed5d8a is replaced by tool/web_build.sh on every build.
+ */
+const BUILD = '2cb9c5ed5d8a';
+const SHELL = 'foras-shell-' + BUILD;
+const DATA = 'foras-data-' + BUILD;
 
-self.addEventListener("install", function (e) {
-  e.waitUntil(
-    caches.open(V).then(function (c) {
-      return Promise.all(SHELL.map(function (u) {
-        // cache:"reload" so the shell never comes from a stale HTTP cache
-        return fetch(new Request(u, { cache: "reload" })).then(function (r) {
-          if (r && r.ok) return c.put(u, r);
-        }).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+const SHELL_URLS = [
+  './',
+  'index.html',
+  'main.dart.js',
+  'flutter.js',
+  'flutter_bootstrap.js',
+  'manifest.json',
+  'favicon.png',
+  'version.json',
+  'assets/AssetManifest.bin',
+  'assets/AssetManifest.bin.json',
+  'assets/FontManifest.json',
+  'assets/NOTICES',
+  'assets/assets/fonts/Cairo-Regular.ttf',
+  'assets/assets/fonts/Cairo-SemiBold.ttf',
+  'assets/assets/fonts/Cairo-Bold.ttf',
+  'assets/fonts/MaterialIcons-Regular.otf',
+  'assets/shaders/ink_sparkle.frag',
+  'assets/shaders/stretch_effect.frag',
+  'icons/Icon-180.png',
+  'icons/Icon-192.png',
+  'icons/Icon-512.png',
+  'icons/Icon-maskable-512.png'
+];
+
+const DATA_FILES = ['/feed.json', '/version.json'];
+
+function isDataRequest(url) {
+  return DATA_FILES.some((p) => url.pathname.endsWith(p));
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    // allSettled: one missing optional file must not stop the whole install.
+    await Promise.allSettled(SHELL_URLS.map((u) => cache.add(new Request(u, { cache: 'no-store' }))));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", function (e) {
-  e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keep = new Set([SHELL, DATA]);
+    const names = await caches.keys();
+    await Promise.all(names.map((n) => (keep.has(n) ? null : caches.delete(n))));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("message", function (e) {
-  if (e.data === "skip-waiting" && self.skipWaiting) self.skipWaiting();
-});
+/** Network first, cache only as a fallback. Used for the feed and the version file. */
+async function networkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const fresh = await fetch(request, { cache: 'no-store' });
+    if (fresh && (fresh.ok || fresh.type === 'opaque')) {
+      cache.put(request, fresh.clone()).catch(() => {});
+    }
+    return fresh;
+  } catch (err) {
+    const hit = await cache.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+    throw err;
+  }
+}
 
-self.addEventListener("fetch", function (e) {
-  var req = e.request;
-  if (req.method !== "GET") return;
-  var url = new URL(req.url);
+/** Cache first, refreshed in the background. Used for the app shell and CanvasKit. */
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const fresh = await fetch(request);
+  if (fresh && (fresh.ok || fresh.type === 'opaque')) {
+    cache.put(request, fresh.clone()).catch(() => {});
+  }
+  return fresh;
+}
 
-  // The feed is always network-first, never served stale.
-  if (url.pathname.indexOf("/opportunities/feed.json") !== -1) {
-    e.respondWith(
-      fetch(req, { cache: "no-store" }).then(function (r) {
-        var cp = r.clone();
-        caches.open(V).then(function (c) { c.put("feed.json", cp); });
-        return r;
-      }).catch(function () {
-        return caches.open(V).then(function (c) { return c.match("feed.json"); }).then(function (m) {
-          return m || new Response('{"items":[],"events":[]}', { headers: { "Content-Type": "application/json" } });
-        });
-      })
-    );
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // The feed and the version file: always try the network first.
+  if (isDataRequest(url)) {
+    event.respondWith(networkFirst(request, DATA));
     return;
   }
 
-  // APKs are large; pass them straight through, never into the cache.
-  if (/\.apk$/i.test(url.pathname)) return;
-
-  // Pages are network-first so a new deploy shows up on the first load,
-  // with the cached shell only as an offline fallback.
-  if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(new Request(req, { cache: "reload" })).then(function (r) {
-        var cp = r.clone();
-        caches.open(V).then(function (c) { c.put("./index.html", cp); });
-        return r;
-      }).catch(function () {
-        return caches.match("./index.html").then(function (m) { return m || caches.match("./"); });
-      })
-    );
+  // A page load: try the network, fall back to the cached shell when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL);
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) cache.put('index.html', fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (err) {
+        const shell = (await cache.match('index.html')) || (await cache.match('./'));
+        if (shell) return shell;
+        throw err;
+      }
+    })());
     return;
   }
 
-  if (url.origin === location.origin) {
-    e.respondWith(
-      caches.match(req).then(function (m) {
-        return m || fetch(req).then(function (r) {
-          var cp = r.clone();
-          caches.open(V).then(function (c) { c.put(req, cp); });
-          return r;
-        }).catch(function () { return caches.match("./index.html"); });
-      })
-    );
+  // Same origin: the build is immutable between builds, the cache name proves it.
+  if (url.origin === self.location.origin) {
+    event.respondWith(cacheFirst(request, SHELL));
+    return;
   }
+
+  // Cross origin (CanvasKit from gstatic): cache for offline, never block on it.
+  event.respondWith(cacheFirst(request, SHELL).catch(() => fetch(request)));
 });
