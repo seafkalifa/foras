@@ -58,6 +58,7 @@ header h1{margin:0;font-size:26px;font-weight:700;line-height:1;letter-spacing:-
 .ctop .bmk{width:30px;height:30px;margin:-8px -6px 0 0}
 .tline{display:flex;align-items:flex-start;gap:7px;margin-top:10px}
 .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#6F8496;margin-top:9px}
+.list.fresh .dot{background:var(--accent)}
 .dl{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--sec)}
 .dl.hot{color:var(--accent)}
 .top{display:flex;align-items:flex-start;gap:6px}
@@ -227,6 +228,7 @@ function norm(d){var f={updated:d.updated||"",items:[],events:[]};
 (d.events||[]).forEach(function(x,i){f.events.push({i:i,t:"e",id:x.id||"",title:x.title||"",city:x.city||"",date:x.date||"",url:x.url||"",applyUrl:x.applyUrl||"",speaker:x.speaker||"",summary:x.summary||"",note:x.note||"",costKind:x.costKind||"unknown",costLabel:x.costLabel||"",added:x.added||"",tracks:x.tracks||[]})});
 return f}
 
+var BASE_N=0;   // size of the matching set the dot rule divides by
 function visible(){
   var t=todayISO(),out;
   if(S.tab==="events"){
@@ -235,6 +237,13 @@ function visible(){
     out.sort(function(a,b){var d=(order[a.costKind]||2)-(order[b.costKind]||2);return d||String(a.date).localeCompare(String(b.date))});
   } else {
     var all=S.feed.items.filter(function(x){return match(x.tracks)});
+    // The dot rule measures "new" against everything matching the current track and
+    // filter, NOT against the tab's own date slice: النهاردة only ever holds today's
+    // items, so a date-scoped denominator would sit at 100% for ever.
+    if(S.kind)all=all.filter(function(x){return x.kind===S.kind});
+    if(S.remote)all=all.filter(function(x){return x.remote});
+    if(S.q){var q=S.q.trim();all=all.filter(function(x){return (x.title+" "+x.note+" "+x.where).indexOf(q)>-1})}
+    BASE_N=all.length;
     if(S.tab==="today")out=all.filter(function(x){return !x.added||x.added===t});
     else if(S.tab==="log")out=all;
     else out=all.filter(function(x){return K.saved.indexOf(x.i+"o")>-1});
@@ -243,9 +252,6 @@ function visible(){
       if(da!==db)return da<db?-1:1;
       return 0;
     });
-    if(S.kind)out=out.filter(function(x){return x.kind===S.kind});
-    if(S.remote)out=out.filter(function(x){return x.remote});
-    if(S.q){var q=S.q.trim();out=out.filter(function(x){return (x.title+" "+x.note+" "+x.where).indexOf(q)>-1})}
   }
   return out;
 }
@@ -308,7 +314,10 @@ function render(){
   var out=[],html="",n=0,isE=S.tab==="events";
   try{
     out=visible();n=out.length;
-    for(var i=0;i<n;i++)html+=cardHTML(out[i]);
+    var t0=todayISO(),freshN=0;
+    for(var i=0;i<n;i++){if(out[i].added&&out[i].added===t0)freshN++;html+=cardHTML(out[i]);}
+    // lime only when "new" is the exception (<= 25% of the matching set)
+    $("list").classList.toggle("fresh",freshN>0&&BASE_N>0&&freshN*4<=BASE_N);
   }catch(e){html="";n=0;out=[]}
   if(!n){
     html='<div class="empty"><b>'+(S.tab==="saved"?"محفوظاتي لسه فاضية":isE?"مفيش إيفنتات":"مفيش حاجات جديدة لتخصصك دلوقتي")+'</b>'+
