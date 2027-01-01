@@ -132,6 +132,14 @@ section.hero{padding:16px 0 6px}
 .dl .arrow{margin-inline-start:auto;color:var(--free);font-size:18px}
 .apk-alt{display:none;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .apk-alt.show{display:block}
+.filters{display:none;margin:10px 0 0}
+.filters.show{display:block}
+.filters .q{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:13px}
+.filters .chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.filters .chips::-webkit-scrollbar{display:none}
+.kchip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.kchip.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
+.badge-new{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--lime);color:#0b120d;margin-inline-start:6px}
 .apk-alt a{color:var(--muted);text-decoration:underline}
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
 .sheet-wrap.open{display:block}
@@ -267,6 +275,18 @@ footer a{color:var(--muted);text-decoration:none}
     <p id="hero-sub">بنحدّث القائمة كل يوم</p>
   </section>
 
+  <div class="filters" id="filters">
+    <input class="q" id="q" type="search" placeholder="ابحث في الفرص" autocomplete="off">
+    <div class="chips" id="kind-chips">
+      <button class="kchip on" data-kind="">الكل</button>
+      <button class="kchip" data-kind="تدريب">تدريب</button>
+      <button class="kchip" data-kind="وظيفة">وظيفة</button>
+      <button class="kchip" data-kind="كورس">كورس</button>
+      <button class="kchip" data-kind="منحة">منحة</button>
+      <button class="kchip" data-kind="سفر">سفر</button>
+    </div>
+  </div>
+
   <main class="list" id="list"></main>
   <footer>
     <span id="foot-updated"></span>
@@ -331,7 +351,8 @@ footer a{color:var(--muted);text-decoration:none}
   var COST_ORDER = { free:0, paid:1, unknown:2 };
   var COST_LABEL = { free:"مجاني", paid:"مدفوع", unknown:"مش معلن" };
 
-  var state = { feed:null, tab:"opps", saved:{}, fromCache:false, err:null };
+  var state = {
+    q: "", kind: "", feed:null, tab:"opps", saved:{}, fromCache:false, err:null };
 
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, txt){
@@ -502,9 +523,23 @@ footer a{color:var(--muted);text-decoration:none}
     return tr.indexOf(t) !== -1;
   }
 
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function isNew(item){ return !!item.added && item.added === todayISO(); }
+
+  function matchesQuery(item){
+    if(state.kind && (item.kind || "") !== state.kind) return false;
+    var q = (state.q || "").trim().toLowerCase();
+    if(!q) return true;
+    var hay = [item.title, item.summary, item.note, item.where].join(" ").toLowerCase();
+    return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+  }
+
   function currentList(){
     if(!state.feed) return [];
-    if(state.tab === "opps") return state.feed.items.filter(matchesTrack);
+    if(state.tab === "opps") return state.feed.items.filter(matchesTrack).filter(matchesQuery);
     if(state.tab === "events") return sortEvents(state.feed.events).filter(matchesTrack);
     var out = Object.keys(state.saved).map(function(k){ return state.saved[k]; });
     return out.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
@@ -528,7 +563,9 @@ footer a{color:var(--muted);text-decoration:none}
       top.appendChild(el("span", "kind", item.kind || "فرصة"));
     }
     card.appendChild(top);
-    card.appendChild(el("h3", null, item.title));
+    var h3 = el("h3", null, item.title);
+    if(isNew(item)) h3.appendChild(el("span", "badge-new", "جديد"));
+    card.appendChild(h3);
     if(item.type === "event" && item.speaker){
       var sp = el("p", "speaker");
       sp.appendChild(el("span", "spk-l", "المتحدث "));
@@ -572,6 +609,7 @@ footer a{color:var(--muted);text-decoration:none}
     };
     $("hero-title").innerHTML = titles[state.tab][0];
     $("hero-sub").textContent = titles[state.tab][1];
+    $("filters").classList.toggle("show", state.tab === "opps");
 
     if(!items.length){
       var e = el("div", "empty");
@@ -908,6 +946,17 @@ footer a{color:var(--muted);text-decoration:none}
       });
     }
   }catch(e){}
+  (function wireFilters(){
+    var q = $("q"), box = $("kind-chips");
+    if(q) q.addEventListener("input", function(){ state.q = q.value; render(); });
+    if(box) box.addEventListener("click", function(ev){
+      var b = ev.target.closest(".kchip"); if(!b) return;
+      state.kind = b.getAttribute("data-kind") || "";
+      Array.prototype.forEach.call(box.querySelectorAll(".kchip"), function(c){ c.classList.toggle("on", c === b); });
+      render();
+    });
+  })();
+
   if(!getTrack()) showOnboarding();
   $("settings").addEventListener("click", openSettings);
   initIOSBanner();
