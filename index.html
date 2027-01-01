@@ -575,6 +575,10 @@ footer a{color:var(--muted);text-decoration:none}
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   }
   function isNew(item){ return !!item.added && item.added === todayISO(); }
+  function isOpen(item){
+    if(!item || !item.deadline_iso) return true;
+    return String(item.deadline_iso) >= todayISO();
+  }
 
   function daysLeft(iso){
     if(!iso) return null;
@@ -611,7 +615,7 @@ footer a{color:var(--muted);text-decoration:none}
 
   function currentList(){
     if(!state.feed) return [];
-    if(state.tab === "opps") return state.feed.items.filter(matchesTrack).filter(matchesQuery);
+    if(state.tab === "opps") return state.feed.items.filter(matchesTrack).filter(isOpen).filter(matchesQuery);
     if(state.tab === "events") return sortEvents(state.feed.events).filter(matchesTrack).filter(function(e){ return !state.remoteOnly || e.remote === true; });
     var out = Object.keys(state.saved).map(function(k){ return state.saved[k]; });
     return out.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
@@ -620,7 +624,7 @@ footer a{color:var(--muted);text-decoration:none}
   var KIND_ORDER = ["تدريب","وظيفة","كورس","منحة","سفر"];
   function kindsPresent(){
     var seen = {};
-    (state.feed ? state.feed.items : []).filter(matchesTrack).forEach(function(i){ if(i.kind) seen[i.kind] = 1; });
+    (state.feed ? state.feed.items : []).filter(matchesTrack).filter(isOpen).forEach(function(i){ if(i.kind) seen[i.kind] = 1; });
     return KIND_ORDER.filter(function(k){ return seen[k]; });
   }
   function paintKindChips(){
@@ -707,7 +711,7 @@ footer a{color:var(--muted);text-decoration:none}
     var list = $("list");
     list.innerHTML = "";
     var items = currentList();
-    $("n-opps").textContent = state.feed ? state.feed.items.filter(matchesTrack).length : "";
+    $("n-opps").textContent = state.feed ? state.feed.items.filter(matchesTrack).filter(isOpen).length : "";
     $("n-events").textContent = state.feed ? sortEvents(state.feed.events).filter(matchesTrack).length : "";
     paintSavedCount();
 
