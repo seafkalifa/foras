@@ -679,13 +679,6 @@ footer a{color:var(--muted);text-decoration:none}
       card.appendChild(ap);
     }
 
-    var sh = el("button", "share");
-    sh.type = "button";
-    sh.setAttribute("aria-label", "مشاركة");
-    sh.textContent = "↗";
-    sh.addEventListener("click", function(ev){ ev.stopPropagation(); shareItem(item); });
-    card.appendChild(sh);
-
     var b = el("button", "save");
     b.type = "button";
     b.setAttribute("aria-label", "حفظ");

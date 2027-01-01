@@ -1,6 +1,6 @@
 /* Bump BUILD on every deploy: the cache name carries it, so a new deploy
    installs a fresh cache and the activate step wipes every older one. */
-var BUILD = "2027-01-01-6";
+var BUILD = "2027-01-01-7";
 var V = "foras-" + BUILD;
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./icon-maskable-512.png"];
 
