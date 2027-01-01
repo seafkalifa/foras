@@ -184,8 +184,8 @@ var MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يو
 var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 var KIND_COLOR={"تدريب":"#38D9F0","كورس":"#F472B6","وظيفة":"#A78BFA","منحة":"#FBBF24","سفر":"#34D399","إيفنت":"#FF9F5A"};
 var COST={"free":["مجاني","#34D399"],"paid":["مدفوع","#FBBF24"],"unknown":["مش معلن","#7A8FA4"]};
-var TRACKS=[["mechatronics","ميكاترونكس",""],["it","تكنولوجيا المعلومات","سيبراني، سوفت وير، شبكات، IoT"],["automotive","أوتورترونكس",""],["energy","طاقة متجددة",""],["all","تخصص تاني",""],["unsure","مش متأكد","هنوريك كل حاجة لحد ما تقرر"]];
-var SUBS=[["it-cyber","سيبراني"],["it-software","سوفت وير"],["it-networks","شبكات"],["it-cloud","كلاود وDevOps"],["it-data","بيانات وذكاء اصطناعي"],["it-iot","إنترنت الأشياء والأنظمة المدمجة"],["it-erp","أنظمة ERP"]];
+var TRACKS=[["mechatronics","ميكاترونكس",""],["it","تكنولوجيا المعلومات","Cyber Security، سوفت وير، شبكات، IoT"],["automotive","أوتورترونكس",""],["energy","طاقة متجددة",""],["all","تخصص تاني",""],["unsure","مش متأكد","هنوريك كل حاجة لحد ما تقرر"]];
+var SUBS=[["it-cyber","Cyber Security"],["it-software","سوفت وير"],["it-networks","شبكات"],["it-cloud","كلاود وDevOps"],["it-data","بيانات وذكاء اصطناعي"],["it-iot","إنترنت الأشياء والأنظمة المدمجة"],["it-erp","أنظمة ERP"]];
 var KIND_FILTERS=["الكل","تدريب","وظيفة","كورس","منحة","سفر"];
 function $(i){return document.getElementById(i)}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
@@ -252,20 +252,30 @@ function cardHTML(x){
    '<span class="where">'+esc(isE?x.city:x.where)+'</span></div></div></article>';
 }
 function render(){
-  var out=visible(),el=$("list");
-  var isE=S.tab==="events";
-  $("countlabel").textContent=countLabel(out.length);
-  $("cnt").textContent=ar(out.length);
-  $("unit").textContent=isE?(out.length===1?"إيفنت":"إيفنتات"):(out.length===1?"فرصة":"فرص");
+  // The badge, the results line and the cards all come from ONE list, built in
+  // one place: if anything throws while building the cards, the numbers are
+  // never written, so the header can't disagree with the list under it.
+  var out=[],html="",n=0,isE=S.tab==="events";
+  try{
+    out=visible();n=out.length;
+    for(var i=0;i<n;i++)html+=cardHTML(out[i]);
+  }catch(e){html="";n=0;out=[]}
+  if(!n){
+    html='<div class="empty"><b>'+(S.tab==="saved"?"محفوظاتي لسه فاضية":isE?"مفيش إيفنتات":"مفيش حاجات جديدة لتخصصك دلوقتي")+'</b>'+
+      (S.tab==="saved"?"دوس على العلامة في أي فرصة وهتلاقيها هنا":"أول ما ينزل جديد يخصك هتلاقيه هنا")+'</div>';
+  }
+  $("list").innerHTML=html;
+  $("countlabel").textContent=countLabel(n,isE);
+  $("cnt").textContent=ar(n);
+  $("unit").textContent=isE?(n===1?"إيفنت":"إيفنتات"):(n===1?"فرصة":"فرص");
   $("sub").textContent="تحديث يومي · "+(K.today==="it"&&K.sub?subLabel(K.sub):trackLabel(K.today));
-  $("res").textContent=out.length?resultsLabel(out.length,isE):"";
-  if(!out.length){el.innerHTML='<div class="empty"><b>'+(S.tab==="saved"?"محفوظاتي لسه فاضية":isE?"مفيش إيفنتات":"مفيش حاجات جديدة لتخصصك دلوقتي")+'</b>'+
-    (S.tab==="saved"?"دوس على العلامة في أي فرصة وهتلاقيها هنا":"أول ما ينزل جديد يخصك هتلاقيه هنا")+'</div>';return}
-  var html="";
-  for(var i=0;i<out.length;i++)html+=cardHTML(out[i]);
-  el.innerHTML=html;
+  $("res").textContent=n?resultsLabel(n,isE):"";
 }
-function countLabel(n){if(n===0)return"مفيش جديد";if(n===1)return"فرصة واحدة";if(n===2)return"فرصتين";return ar(n)+" فرصة"}
+function countLabel(n,isE){
+  if(isE){if(n===0)return"مفيش إيفنتات";if(n===1)return"إيفنت واحد";if(n===2)return"إيفنتين";return ar(n)+" إيفنتات"}
+  if(S.tab==="saved"){if(n===0)return"محفوظاتي لسه فاضية";return ar(n)+" في محفوظاتي"}
+  if(S.tab==="log"){if(n===0)return"السجل لسه فاضي";return ar(n)+" في السجل"}
+  if(n===0)return"مفيش جديد";if(n===1)return"فرصة واحدة";if(n===2)return"فرصتين";return ar(n)+" فرصة"}
 function resultsLabel(n,isE){if(n===1)return"نتيجة واحدة";if(n===2)return"نتيجتين";return ar(n)+" نتيجة"}
 
 function apply(){
