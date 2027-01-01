@@ -46,6 +46,11 @@ header h1{margin:0;font-size:26px;font-weight:700;line-height:1;letter-spacing:-
 .remote{display:flex;align-items:center;gap:5px;height:26px;padding:0 12px;border-radius:999px;border:1px solid var(--chipBorder);background:transparent;color:var(--sec);font-size:11.5px;font-weight:500;cursor:pointer}
 .remote[aria-pressed="true"]{background:var(--chipFill);color:var(--text);font-weight:700}
 .res{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.res[hidden]{display:none}
+.sech{display:flex;align-items:center;gap:8px;padding:4px 2px 0;font-size:11px;color:var(--muted)}
+.sech b{font-size:12px;font-weight:700;color:var(--sec)}
+.sech span{font-size:10.5px;color:var(--muted);background:var(--chipFill);border:1px solid var(--chipBorder);border-radius:999px;padding:1px 7px;min-width:18px;text-align:center}
+.sech:not(:first-child){padding-top:12px}
 .a2hs{display:flex;align-items:center;gap:9px;margin:10px 18px 0;padding:9px 11px;background:#0C1118;border:1px solid #1B2530;border-radius:14px;box-shadow:0 3px 8px -6px #000,inset 0 1px 0 rgba(255,255,255,.05);font-size:11.5px;line-height:1.45;color:var(--sec)}
 .a2hs[hidden]{display:none}
 .a2hs svg{flex:0 0 auto;color:var(--sec)}
@@ -175,6 +180,7 @@ nav{position:fixed;inset-inline:0;bottom:0;background:linear-gradient(180deg,#08
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>
       عن بعد
     </button>
+    <span class="res" id="res" hidden></span>
     <span class="pill" id="updated">لسه مجبناش حاجة</span>
   </div>
 
@@ -227,6 +233,31 @@ function idFor(url,title){
 }
 var SHARE_BASE="https://foras-app.pages.dev/p/";
 function pageUrl(x){return SHARE_BASE+(x.id||idFor(x.url,x.title))}
+// A card is identified by its published id, never by its position in the feed:
+// positions move whenever the feed is updated, ids do not.
+function keyOf(x){return (x.id||idFor(x.url,x.title)||("i"+x.i))+(x.t==="e"?"e":"o")}
+function findByKey(k){
+  var arr=(S.feed.items||[]).concat(S.feed.events||[]);
+  for(var i=0;i<arr.length;i++){if(keyOf(arr[i])===k)return arr[i]}
+  return null;
+}
+function migrateStore(){
+  var items=(S.feed&&S.feed.items)||[],events=(S.feed&&S.feed.events)||[];
+  function fix(list){
+    var out=[],changed=false;
+    (list||[]).forEach(function(k){
+      var m=/^(\d+)([oe])$/.exec(String(k));
+      if(!m){if(out.indexOf(k)<0)out.push(k);return}
+      changed=true;
+      var src=m[2]==="e"?events:items,it=src[+m[1]];
+      if(it){var nk=keyOf(it);if(out.indexOf(nk)<0)out.push(nk)}
+    });
+    return{out:out,changed:changed};
+  }
+  var a=fix(K.saved),b=fix(K.applied);
+  if(a.changed){K.saved=a.out;save("foras.saved",K.saved)}
+  if(b.changed){K.applied=b.out;save("foras.applied",K.applied)}
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function todayISO(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
 function arDate(iso){if(!iso)return"";var p=String(iso).split("-");if(p.length<3)return iso;var y=+p[0],m=+p[1],d=+p[2];if(!y||!m||!d)return iso;var dt=new Date(Date.UTC(y,m-1,d,12));return WD[dt.getUTCDay()]+" "+ar(d)+" "+(MONTHS[m-1]||"")}
@@ -244,12 +275,23 @@ function norm(d){var f={updated:d.updated||"",items:[],events:[]};
 return f}
 
 var BASE_N=0;   // size of the matching set the dot rule divides by
+function searchText(x){return ((x.title||"")+" "+(x.note||"")+" "+(x.summary||"")+" "+(x.where||"")).toLowerCase()}
+function sortItems(list){
+  return list.slice().sort(function(a,b){
+    var ka=KIND_RANK[a.kind],kb=KIND_RANK[b.kind];
+    ka=(ka===undefined?9:ka);kb=(kb===undefined?9:kb);
+    if(ka!==kb)return ka-kb;
+    var da=a.deadline_iso||"9999-12-31",db=b.deadline_iso||"9999-12-31";
+    if(da!==db)return da<db?-1:1;
+    return 0;
+  });
+}
 function visible(){
   var t=todayISO(),out;
   if(S.tab==="events"){
+    // nearest date first, like the rest of the app
     out=S.feed.events.filter(function(e){return match(e.tracks)&&(!e.date||e.date>=t)});
-    var order={free:0,paid:1,unknown:2};
-    out.sort(function(a,b){var d=(order[a.costKind]||2)-(order[b.costKind]||2);return d||String(a.date).localeCompare(String(b.date))});
+    out.sort(function(a,b){return String(a.date||"9999-12-31").localeCompare(String(b.date||"9999-12-31"))});
   } else {
     var all=S.feed.items.filter(function(x){return match(x.tracks)});
     // The dot rule measures "new" against everything matching the current track and
@@ -257,20 +299,12 @@ function visible(){
     // items, so a date-scoped denominator would sit at 100% for ever.
     if(S.kind)all=all.filter(function(x){return x.kind===S.kind});
     if(S.remote)all=all.filter(function(x){return x.remote});
-    if(S.q){var q=S.q.trim();all=all.filter(function(x){return (x.title+" "+x.note+" "+x.where).indexOf(q)>-1})}
+    if(S.q){var q=S.q.trim().toLowerCase();all=all.filter(function(x){return searchText(x).indexOf(q)>-1})}
     BASE_N=all.length;
     if(S.tab==="today")out=all.filter(function(x){return !x.added||x.added===t});
     else if(S.tab==="log")out=all;
-    else out=all.filter(function(x){return K.saved.indexOf(x.i+"o")>-1});
-    out=out.slice().sort(function(a,b){
-      // kind first (courses, training, scholarships, jobs, travel), then nearest deadline inside each kind
-      var ka=KIND_RANK[a.kind], kb=KIND_RANK[b.kind];
-      ka=(ka===undefined?9:ka); kb=(kb===undefined?9:kb);
-      if(ka!==kb)return ka-kb;
-      var da=a.deadline_iso||"9999-12-31", db=b.deadline_iso||"9999-12-31";
-      if(da!==db)return da<db?-1:1;
-      return 0;
-    });
+    else out=all.filter(function(x){return K.saved.indexOf(keyOf(x))>-1});
+    out=sortItems(out);
   }
   return out;
 }
@@ -290,9 +324,9 @@ function fmtChecked(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)?("اتأكدنا م�
 function cardHTML(x){
   var isE=x.t==="e", badges="", col=isE?"#FF9F5A":(KIND_COLOR[x.kind]||"#93A6B8");
   var isNew=x.added&&x.added===todayISO();
-  var key=x.i+(isE?"e":"o");
-  var saved=(isE?K.saved.indexOf(x.i+"e")>-1:K.saved.indexOf(x.i+"o")>-1);
-  var applied=K.applied.indexOf(x.i+"o")>-1;
+  var key=keyOf(x);
+  var saved=K.saved.indexOf(key)>-1;
+  var applied=K.applied.indexOf(key)>-1;
   var saveBtn='<button class="bmk" aria-pressed="'+(saved?"true":"false")+'" aria-label="حفظ" data-save="'+key+'">'+
      '<svg width="19" height="19" viewBox="0 0 24 24" fill="'+(saved?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>';
   var shareBtn='<button class="bmk" aria-label="شارك" data-share="'+key+'">'+
@@ -305,7 +339,7 @@ function cardHTML(x){
     var ebody=x.summary||x.note;
     return '<article class="card" data-key="'+key+'" data-t="e" data-i="'+x.i+'">'+
       '<div class="cbody"><div class="ctop"><div class="badges">'+(isNew?'<span class="pill new">جديد</span>':'')+badges+'</div>'+
-      '<span class="acts">'+saveBtn+'</span></div>'+
+      '<span class="acts">'+shareBtn+saveBtn+'</span></div>'+
       '<h3 style="margin-top:11px">'+esc(x.title)+'</h3>'+
       (ebody?'<p class="note">'+esc(ebody)+'</p>':'')+
       (x.checked?'<p class="chk">'+esc(fmtChecked(x.checked))+'</p>':'')+
@@ -322,7 +356,7 @@ function cardHTML(x){
    (x.checked?'<p class="chk">'+esc(fmtChecked(x.checked))+'</p>':'')+
    (dc?'<p class="dl'+(hot?" hot":"")+'">'+esc(dc.t)+'</p>':'')+
    '<div class="foot"><span class="det">التفاصيل <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>'+
-   '<button class="applied" aria-pressed="'+(applied?"true":"false")+'" data-apply="'+x.i+'">'+
+   '<button class="applied" aria-pressed="'+(applied?"true":"false")+'" data-apply="'+key+'">'+
      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>قدّمت</button>'+
    '<span class="where">'+esc(x.where)+'</span></div></div></article>';
 }
@@ -331,26 +365,59 @@ function render(){
   // one place: if anything throws while building the cards, the numbers are
   // never written, so the header can't disagree with the list under it.
   var out=[],html="",n=0,isE=S.tab==="events";
+  syncChrome(isE);
   try{
-    out=visible();n=out.length;
     var t0=todayISO(),freshN=0;
-    for(var i=0;i<n;i++){if(out[i].added&&out[i].added===t0)freshN++;html+=cardHTML(out[i]);}
+    if(S.tab==="saved"){
+      // two groups, like the app: what he applied to, then what he saved
+      var base=(S.feed.items||[]).filter(function(x){return match(x.tracks)});
+      if(S.kind)base=base.filter(function(x){return x.kind===S.kind});
+      if(S.remote)base=base.filter(function(x){return x.remote});
+      if(S.q){var q2=S.q.trim().toLowerCase();base=base.filter(function(x){return searchText(x).indexOf(q2)>-1})}
+      BASE_N=base.length;
+      var apL=sortItems(base.filter(function(x){return K.applied.indexOf(keyOf(x))>-1}));
+      var svL=sortItems(base.filter(function(x){return K.saved.indexOf(keyOf(x))>-1&&K.applied.indexOf(keyOf(x))<0}));
+      out=apL.concat(svL);n=out.length;
+      out.forEach(function(x){if(x.added&&x.added===t0)freshN++});
+      if(apL.length)html+='<div class="sech"><b>قدّمت عليها</b><span>'+ar(apL.length)+'</span></div>'+apL.map(cardHTML).join("");
+      if(svL.length)html+='<div class="sech"><b>محفوظاتي</b><span>'+ar(svL.length)+'</span></div>'+svL.map(cardHTML).join("");
+    } else {
+      out=visible();n=out.length;
+      for(var i=0;i<n;i++){if(out[i].added&&out[i].added===t0)freshN++;html+=cardHTML(out[i]);}
+    }
     // lime only when "new" is the exception (<= 25% of the matching set)
     $("list").classList.toggle("fresh",freshN>0&&BASE_N>0&&freshN*4<=BASE_N);
   }catch(e){html="";n=0;out=[]}
   if(!n){
-    html='<div class="empty"><b>'+(S.tab==="saved"?"محفوظاتي لسه فاضية":isE?"مفيش إيفنتات":"مفيش حاجات جديدة لتخصصك دلوقتي")+'</b>'+
-      (S.tab==="saved"?"دوس على العلامة في أي فرصة وهتلاقيها هنا":"أول ما ينزل جديد يخصك هتلاقيه هنا")+'</div>';
+    if(S.q&&S.q.trim()){html='<div class="empty"><b>مفيش نتيجة للبحث</b>جرّب كلمة تانية، أو شيل فلتر النوع</div>'}
+    else if(S.tab==="saved"){html='<div class="empty"><b>لسه فاضي</b>دوس على العلامة في أي فرصة وهتلاقيها هنا، وقدّمت بتتسجل لوحدها</div>'}
+    else if(isE){html='<div class="empty"><b>مفيش إيفنتات</b>أول ما ينزل إيفنت يخصك هتلاقيه هنا</div>'}
+    else{html='<div class="empty"><b>مفيش حاجات جديدة لتخصصك دلوقتي</b>أول ما ينزل جديد يخصك هتلاقيه هنا</div>'}
   }
   $("list").innerHTML=html;
   $("cnt").textContent=ar(n);
-  $("unit").textContent=isE?(n===1?"إيفنت":"إيفنتات"):(n===1?"فرصة":"فرص");
+  $("unit").textContent=isE?unitWord(n,"إيفنت","إيفنتين","إيفنتات","إيفنت"):unitWord(n,"فرصة","فرصتين","فرص","فرصة");
+  var rs=$("res");
+  if(rs){
+    if(S.q&&S.q.trim()){rs.hidden=false;rs.textContent=resultsLabel(n)}
+    else{rs.hidden=true;rs.textContent=""}
+  }
   var kd=$("kinds");
   if(kd&&!kd.hidden)kd.classList.toggle("fade",kd.scrollWidth>kd.clientWidth+1);
 
 }
+// 3–10 take the paucal form, 11+ the singular, exactly as Arabic counts them
+function unitWord(n,one,two,few,many){if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return few;return many}
+function resultsLabel(n){if(n===1)return"نتيجة واحدة";if(n===2)return"نتيجتين";if(n>=3&&n<=10)return ar(n)+" نتائج";return ar(n)+" نتيجة"}
+function syncChrome(isE){
+  $("kinds").hidden=isE;
+  $("qbtn").hidden=isE;
+  var r=$("remote");if(r)r.hidden=isE;
+  if(isE&&!$("srow").hidden){$("srow").hidden=true;$("q").value="";S.q=""}
+}
 function apply(){
   var t=todayISO(),u=arTime(S.feed.updated);
+  migrateStore();
   $("updated").textContent=S.feed.updated?("آخر تحديث "+u):"لسه مجبناش حاجة";
   render();
 }
@@ -371,6 +438,7 @@ function boot(){
   }).catch(function(){if(!S.feed){$("list").innerHTML='<div class="empty"><b>مش قادرين نجيب القائمة</b>اتأكد من النت وجرّب تاني</div>';$("updated").textContent="مفيش اتصال"}});
   fetch("version.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){
     if(!v||!v.apkUrl)return;
+    if(!/Android/i.test(navigator.userAgent))return;   // the APK line is for Android only
     var took=false;try{took=localStorage.getItem("foras.dl")==="1"}catch(e){}
     if(took)return;                       // already sent him to the APK once
     $("dlrow").hidden=false;$("dlbtn").href=v.apkUrl;
@@ -397,7 +465,6 @@ function shareItem(x){
     });
   }else viaWhatsApp();
 }
-function findByKey(k){var t=k.slice(-1),i=+k.slice(0,-1);var src=t==="e"?S.feed.events:S.feed.items;return src&&src[i]?src[i]:null}
 function openDetail(x){
   var isE=x.t==="e",facts="",c=isE?(COST[x.costKind]||COST.unknown):null;
   if(isE){facts+='<span class="pill f" style="color:'+c[1]+';background:'+c[1]+'22;border-color:'+c[1]+'4d">'+esc(x.costLabel||c[0])+'</span>';
@@ -436,7 +503,7 @@ function openOnb(asSheet){
   function paint(){
     var t="";
     TRACKS.forEach(function(x){
-      t+='<button class="trow" role="radio" aria-checked="'+(x[0]===pick?"true":"false")+'" data-c="'+x[0]+'"><span class="t"><b>'+x[1]+'</b>'+(x[2]?'<span>'+x[2]+'</span>':'')+'</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>';
+      t+='<button class="trow" role="radio" aria-checked="'+(x[0]===pick?"true":"false")+'" data-c="'+x[0]+'"><span class="t"><b>'+x[1]+'</b>'+(x[2]?'<span>'+x[2]+'</span>':'')+'</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
       if(x[0]==="it"&&pick==="it"){t+='<div class="subs open" id="subs">';
         t+='<button class="sub all" aria-pressed="'+(pickSub===""?"true":"false")+'" data-s="">كل ما سبق</button>';
         SUBS.forEach(function(s){t+='<button class="sub" aria-pressed="'+(pickSub===s[0]?"true":"false")+'" data-s="'+s[0]+'">'+s[1]+'</button>'});
@@ -471,7 +538,7 @@ document.addEventListener("click",function(e){
     if(ix>-1)K.saved.splice(ix,1);else K.saved.push(key);save("foras.saved",K.saved);
     sv.setAttribute("aria-pressed",ix>-1?"false":"true");sv.querySelector("svg").setAttribute("fill",ix>-1?"none":"currentColor");
     toast(ix>-1?"اتشالت من محفوظاتي":"اتحفظت في محفوظاتي");if(S.tab==="saved")render();return}
-  var ap=t.closest("[data-apply]");if(ap){e.stopPropagation();var ai=+ap.getAttribute("data-apply")+"o";var j=K.applied.indexOf(ai);
+  var ap=t.closest("[data-apply]");if(ap){e.stopPropagation();var ai=ap.getAttribute("data-apply");var j=K.applied.indexOf(ai);
     if(j>-1)K.applied.splice(j,1);else K.applied.push(ai);save("foras.applied",K.applied);
     ap.setAttribute("aria-pressed",j>-1?"false":"true");toast(j>-1?"اتشالت من قدّمت":"سجلناها — قدّمت عليها");return}
   var c=t.closest(".card");if(c){var key2=c.getAttribute("data-key"),tt=c.getAttribute("data-t"),ii=+c.getAttribute("data-i");
