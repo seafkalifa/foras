@@ -145,6 +145,12 @@ section.hero{padding:16px 0 6px}
 .kchip.on{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5);color:var(--text)}
 .kchip.rchip{margin-inline-start:auto;border-color:var(--chip-line);color:var(--grey)}
 .kchip.rchip.on{background:var(--lime);border-color:var(--lime);color:#0A1206}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.where{font-size:11.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%}
+.details{font-size:11.5px;font-weight:800;color:var(--grey)}
+.card-foot .applied{margin:0;margin-inline-start:auto}
+.cal{background:var(--chip-fill);border:1px solid var(--chip-line);color:var(--grey);font:inherit;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
+.cost-row{margin:0 0 6px}
 .applied{margin-top:10px;border:1px solid var(--chip-line);background:var(--chip-fill);color:var(--grey);font:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer}
 .applied.on{background:var(--action);border-color:var(--chip-line);color:var(--text)}
 .section-h{margin:18px 2px 8px;font-size:13px;font-weight:800;color:var(--grey)}
@@ -679,35 +685,52 @@ footer a{color:var(--muted);text-decoration:none}
     card.dataset.id = item.id;
     card.style.setProperty("--accent", "var(--edge)");
     var top = el("div", "card-top");
+    if(isNew(item)) top.appendChild(el("span", "badge-new", "جديد"));
     if(item.type === "event"){
-      top.appendChild(el("span", "date", arabicDate(item.date)));
-      var ch = chipFor(item); if(ch) top.appendChild(ch);
+      top.appendChild(el("span", "kind", "إيفنت"));
+      if(item.date) top.appendChild(el("span", "chip", arabicDate(item.date)));
     } else {
       top.appendChild(el("span", "kind", item.kind || "فرصة"));
       if(item.level) top.appendChild(el("span", "level", item.level));
+      if(item.deadline) top.appendChild(el("span", "chip", /^مفتوح/.test(item.deadline) ? "مفتوح" : item.deadline));
     }
     var urg = urgencyLabel(item);
     if(urg) top.appendChild(el("span", "urg", urg));
     card.appendChild(top);
-    var h3 = el("h3", null, item.title);
-    if(isNew(item)) h3.appendChild(el("span", "badge-new", "جديد"));
-    card.appendChild(h3);
-    if(item.type === "event" && item.speaker){
-      var sp = el("p", "speaker");
-      sp.appendChild(el("span", "spk-l", "المتحدث "));
-      sp.appendChild(document.createTextNode(item.speaker));
-      card.appendChild(sp);
+
+    card.appendChild(el("h3", null, item.title));
+
+    if(item.type === "event"){
+      var ch = chipFor(item);
+      if(ch){ var cr = el("div", "cost-row"); cr.appendChild(ch); card.appendChild(cr); }
+      if(item.speaker){
+        var sp = el("p", "speaker");
+        sp.appendChild(el("span", "spk-l", "المتحدث: "));
+        sp.appendChild(document.createTextNode(item.speaker));
+        card.appendChild(sp);
+      }
     }
     var noteTxt = item.type === "event" ? (item.note || item.summary) : item.note;
     if(noteTxt) card.appendChild(el("p", "note", noteTxt));
 
+    var foot = el("div", "card-foot");
+    var whereTxt = item.type === "event" ? (item.city || "") : (item.where || "");
+    if(whereTxt) foot.appendChild(el("span", "where", whereTxt));
+    if(item.type === "event" && item.date){
+      var cal = el("button", "cal", "ضيف للتقويم");
+      cal.type = "button";
+      cal.addEventListener("click", function(ev){ ev.stopPropagation(); addToCalendar(item); });
+      foot.appendChild(cal);
+    }
+    foot.appendChild(el("span", "details", "التفاصيل"));
     if(item.type !== "event"){
       var ap = el("button", "applied" + (isApplied(item.id) ? " on" : ""), (isApplied(item.id) ? "☑ " : "☐ ") + "قدّمت");
       ap.type = "button";
       ap.setAttribute("aria-pressed", isApplied(item.id) ? "true" : "false");
       ap.addEventListener("click", function(ev){ ev.stopPropagation(); toggleApplied(item); render(); });
-      card.appendChild(ap);
+      foot.appendChild(ap);
     }
+    card.appendChild(foot);
 
     var b = el("button", "save");
     b.type = "button";
