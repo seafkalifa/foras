@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+window.__diag=[];
+window.addEventListener('error',function(e){window.__diag.push('error: '+(e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||''));},true);
+window.addEventListener('unhandledrejection',function(e){window.__diag.push('rejection: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason)));});
+['error','warn'].forEach(function(k){var o=console[k].bind(console);console[k]=function(){try{window.__diag.push(k+': '+Array.prototype.map.call(arguments,function(a){return (a&&a.message)?a.message:String(a);}).join(' '));}catch(_){};o.apply(null,arguments);};});
+</script>
+
   <base href="/preview-new/">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
