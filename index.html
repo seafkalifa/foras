@@ -88,7 +88,8 @@ nav{position:fixed;inset-inline:0;bottom:0;background:var(--bgNav);border-top:1p
 .subs{display:none;flex-wrap:wrap;gap:7px;margin:-2px 0 12px;padding:0 2px}
 .subs.open{display:flex}
 .sub{padding:8px 12px;border-radius:11px;border:1px solid var(--cardBorder);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.sub[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.sub[aria-pressed="true"]{background:var(--chipFill);border-color:var(--chipBorder);color:var(--text);font-weight:700}
+.sub.all[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-weight:700}
 .go{width:100%;height:46px;border:0;border-radius:999px;background:var(--actionFill);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin:6px 0 16px}
 .sheet{position:fixed;inset:0;z-index:70;display:none}
 .sheet.open{display:block}
@@ -326,10 +327,12 @@ function openDetail(x){
 }
 function closeSheet(){$("sheet").className="sheet";document.body.style.overflow=""}
 function openOnb(asSheet){
-  var h='<div class="grab"></div><h2>'+(asSheet?"غيّر تخصصك":"تخصصك إيه؟")+'</h2><p class="lead">هنبعتلك الفرص والإيفنتات اللي تخص تخصصك، وأي حاجة عامة هتوصلك برضه. تقدر تغيّره في أي وقت.</p>';
+  var h=(asSheet?'<button class="x" id="xclose2" aria-label="إغلاق">×</button>':'')+'<div class="grab"></div><h2>'+(asSheet?"غيّر تخصصك":"تخصصك إيه؟")+'</h2><p class="lead">هنبعتلك الفرص والإيفنتات اللي تخص تخصصك، وأي حاجة عامة هتوصلك برضه. تقدر تغيّره في أي وقت.</p>';
   h+='<div id="trows"></div><button class="go" id="go" hidden>يلا بينا</button>';
   var host=asSheet?$("sbody"):$("onb");
   host.innerHTML=h;
+  var box=host.querySelector("#trows"),goBtn=host.querySelector("#go");
+  var xb=host.querySelector("#xclose2");if(xb)xb.onclick=closeSheet;
   if(asSheet){$("sheet").className="sheet open";document.body.style.overflow="hidden"}else{$("onb").className="onb open"}
   var pick=K.today,pickSub=K.sub;
   function paint(){
@@ -337,23 +340,24 @@ function openOnb(asSheet){
     TRACKS.forEach(function(x){
       t+='<button class="trow" role="radio" aria-checked="'+(x[0]===pick?"true":"false")+'" data-c="'+x[0]+'"><span class="t"><b>'+x[1]+'</b>'+(x[2]?'<span>'+x[2]+'</span>':'')+'</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>';
       if(x[0]==="it"&&pick==="it"){t+='<div class="subs open" id="subs">';
+        t+='<button class="sub all" aria-pressed="'+(pickSub===""?"true":"false")+'" data-s="">كل ما سبق</button>';
         SUBS.forEach(function(s){t+='<button class="sub" aria-pressed="'+(pickSub===s[0]?"true":"false")+'" data-s="'+s[0]+'">'+s[1]+'</button>'});
         t+='</div>'}
     });
-    $("trows").innerHTML=t;
-    var go=$("go");if(go)go.hidden=!(pick==="it"&&!asSheet);
+    box.innerHTML=t;
+    if(goBtn)goBtn.hidden=!(pick==="it"&&!asSheet);
   }
   paint();
   host.addEventListener("click",function(e){
     var b=e.target.closest("[data-c]"),s=e.target.closest("[data-s]");
-    if(b){pick=b.getAttribute("data-c");if(pick!=="it")pickSub="";paint();if(!asSheet&&pick!=="it")finish();return}
-    if(s){pickSub=s.getAttribute("data-s");paint();return}
+    if(b){pick=b.getAttribute("data-c");if(pick!=="it")pickSub="";paint();if(pick!=="it")finish();return}
+    if(s){pickSub=s.getAttribute("data-s");paint();if(asSheet)finish();return}
     if(e.target.id==="go"){finish()}
   });
   function finish(){
     K.today=pick;K.sub=(pick==="it")?pickSub:"";
     try{localStorage.setItem("foras.track",K.today);localStorage.setItem("foras.sub",K.sub)}catch(e){}
-    $("onb").className="onb";closeSheet();document.body.style.overflow="";
+    $("onb").className="onb";$("onb").innerHTML="";closeSheet();document.body.style.overflow="";
     if(!S.feed){boot()}else{apply()}
     toast("تمام، بنوريك "+(K.sub?subLabel(K.sub):trackLabel(K.today)));
   }
