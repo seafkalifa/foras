@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T11:33:42+02:00",
+  "updated": "2027-01-02T16:28:03+02:00",
   "items": [
     {
       "title": "رواد مصر الرقمية DEPI - الدورة السادسة",
@@ -1586,6 +1586,251 @@
       "checked": "2027-01-02",
       "id": "1hgr0vg",
       "image": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/26173437-6058-48a2-b0fb-aa312eda0570/image.png"
+    },
+    {
+      "title": "AIESEC Egypt — تطوّع بالخارج ٦–٨ أسابيع",
+      "kind": "سفر",
+      "where": "بره مصر — مشاريع في أكتر من ١٠٠ دولة",
+      "deadline": "التقديم مفتوح — المشاريع بتتحدد حسب البلد",
+      "url": "https://aiesec.org.eg/ogv",
+      "note": "التقديم مفتوح طول السنة على الموقع، بس فيه رسوم مشاركة بتختلف حسب البلد والمدة — اعرف الرقم قبل ما تدفع أي حاجة.",
+      "tracks": [
+        "it",
+        "mechatronics",
+        "automotive",
+        "energy"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": false,
+      "summary": "برنامج Global Volunteer من AIESEC: بتسافر ٦–٨ أسابيع تشتغل على مشروع تطوعي في جمعية أو مدرسة بره مصر، ضمن أهداف التنمية المستدامة، ومعاك متطوعين من كل الدنيا. مفتوح من ١٨ لـ ٣٠ سنة، ومش محتاج خبرة.",
+      "costKind": "paid",
+      "costLabel": "رسوم مشاركة",
+      "checked": "2027-01-02",
+      "id": "130js8x",
+      "image": ""
+    },
+    {
+      "title": "IAESTE Egypt — تدريب هندسي وتقني بالخارج",
+      "kind": "سفر",
+      "where": "بره مصر — تدريب في شركات",
+      "deadline": "حسب مواعيد اللجنة المحلية",
+      "url": "https://iaeste.org/member-countries/egypt",
+      "note": "التقديم عن طريق اللجنة المحلية: كلّم لجنة IAESTE في كلية الهندسة جامعة القاهرة على egypt@iaeste.org، واسأل عن مواعيد الترشيح للسنة دي.",
+      "tracks": [
+        "it",
+        "mechatronics",
+        "automotive",
+        "energy"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": false,
+      "summary": "IAESTE منظمة عالمية بتوفّر تدريبات تقنية مدفوعة بالخارج لطلبة الهندسة والعلوم (منها IT وهاردوير)، وفرعها في مصر لجنة في كلية الهندسة جامعة القاهرة. التدريب عادةً ٦–١٢ أسبوع وبيتصرف عليه بدل.",
+      "costKind": "free",
+      "costLabel": "بدل مدفوع",
+      "checked": "2027-01-02",
+      "id": "0xb1nz5",
+      "image": ""
+    },
+    {
+      "title": "One Young World — منح كاملة لحضور القمة",
+      "kind": "سفر",
+      "where": "بره مصر — قمة سنوية",
+      "deadline": "منح متجددة — تابع الصفحة",
+      "url": "https://www.oneyoungworld.com/scholarships",
+      "note": "راقب صفحة المنح — المنح الجديدة بتنزل أول بأول، وسنك (٢٠) في المدى المقبول لأغلبها.",
+      "tracks": [
+        "it",
+        "mechatronics",
+        "automotive",
+        "energy"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": false,
+      "summary": "One Young World بتدي منح كاملة (تذاكر سفر + إقامة + أكل) لحضور قمة الشباب السنوية، وبيتنافس عليها عشرات الآلاف كل سنة. المنح بتتفتح على دفعات طول السنة من رعاة مختلفين، وكل منحة ليها شرطها (بلد، مجال، سن).",
+      "costKind": "free",
+      "costLabel": "منحة كاملة",
+      "checked": "2027-01-02",
+      "id": "19u0tus",
+      "image": "https://www.oneyoungworld.com/media/1099"
+    },
+    {
+      "title": "Hult Prize 2027 — مسابقة شركات ناشئة طلابية عالمية",
+      "kind": "سفر",
+      "where": "أونلاين للتصفيات + نهائيات بره مصر",
+      "deadline": "التسجيل مفتوح للموسم الجديد",
+      "url": "https://www.hultprize.org/register",
+      "note": "شرط السن: ١٨ سنة على الأقل بحلول ٢٨ فبراير ٢٠٢٧ — انت مكمّل. التسجيل مفتوح دلوقتي، والفريق لازم طلبة مسجلين.",
+      "tracks": [
+        "it",
+        "mechatronics",
+        "automotive",
+        "energy"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "أكبر مسابقة شركات ناشئة للطلبة في العالم: فريق من ٢ لـ ٤ طلبة، فكرة بتحل مشكلة اجتماعية، وبتتصفّى على مراحل لحد النهائيات الدولية. التسجيل مجاني، والفريق الفايز بياخد تمويل وسفر للنهائيات.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "1ums4tm",
+      "image": ""
+    },
+    {
+      "title": "GB Corp Internship — تدريب في جبهور",
+      "kind": "تدريب",
+      "where": "الجيزة — من المقر",
+      "deadline": "مفتوح — التقديم على الإعلان",
+      "url": "https://applyhour.com/job/gb-corp-internship-ghabbour/31b97cff-2302-49eb-a814-16e2a287ce6f",
+      "note": "الإعلان منزّل من أسبوعين ولسه مفتوح على ApplyHour — قدّم بدري واكتب في الـCV إنك مهتم بمجال السيارات.",
+      "tracks": [
+        "automotive",
+        "mechatronics"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": false,
+      "summary": "تدريب في GB Corp (جبهور) للطلبة والخريجين الجداد: شغل جنب ناس محترفة على مهام حقيقية في بيئة شركة كبيرة، بيعرّفك على طريقة الشغل من جوه. الشركة من أكبر مجموعات السيارات في مصر.",
+      "costKind": "free",
+      "costLabel": "تدريب",
+      "checked": "2027-01-02",
+      "id": "0opx0gr",
+      "image": "",
+      "level": "للطلبة"
+    },
+    {
+      "title": "Corridor Numerics — تدريب ميكاترونكس (روبوتات)",
+      "kind": "تدريب",
+      "where": "الجيزة — هايبرد",
+      "deadline": "مفتوح — التقديم على الإعلان",
+      "url": "https://workinsiders.com/jobs/2258041-mechatronics-intern-robotics-fixtures-and-testing-corridor-numerics-giza-egypt/",
+      "note": "الإعلان اتنشر ٢٦ ديسمبر ٢٠٢٦ ولسه مفتوح. محتاج أساسيات CAD — لو خدت كورس رسم هندسي قبل كده اذكرها.",
+      "tracks": [
+        "mechatronics"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": false,
+      "summary": "تدريب في ستوديو هندسي وبحثي في الجيزة شغال على روبوت تفتيش: هتصمّم حامل موبايل على CAD، وتحدد الأبعاد والتوليرانسات والمسامير، وتشتغل على fixtures واختبارات حقيقية للروبوت.",
+      "costKind": "free",
+      "costLabel": "تدريب",
+      "checked": "2027-01-02",
+      "id": "0bvc64x",
+      "image": "",
+      "level": "للطلبة"
+    },
+    {
+      "title": "Introduction to Linux (LFS101) — Linux Foundation",
+      "kind": "كورس",
+      "where": "أونلاين — Linux Foundation",
+      "deadline": "مفتوح — بيتعلم في أي وقت",
+      "url": "https://training.linuxfoundation.org/training/introduction-to-linux/",
+      "note": "مجاني بالكامل وself-paced — حوالي ٤٠ ساعة، وبياخد شهادة إتمام.",
+      "tracks": [
+        "it",
+        "it-networks",
+        "it-cloud",
+        "it-cyber"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "كورس مجاني من Linux Foundation بيغطي لينكس من الصفر: الطرفية والأوامر وإدارة الملفات والمستخدمين والشبكات، على أهم التوزيعات. ده الأساس اللي أي مسار شبكات أو كلاود أو أمن سيبراني بيقف عليه.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "0klu4qq",
+      "image": "https://training.linuxfoundation.org/wp-content/uploads/2020/09/LFS101_sg.png"
+    },
+    {
+      "title": "CS50's Introduction to AI with Python — هارفارد",
+      "kind": "كورس",
+      "where": "أونلاين — HarvardX",
+      "deadline": "مفتوح — بيتعلم في أي وقت",
+      "url": "https://cs50.harvard.edu/ai/",
+      "note": "المحتوى مجاني في وضع Audit (المحاضرات والمشاريع)، والشهادة الموثقة بفلوس.",
+      "tracks": [
+        "it",
+        "it-data",
+        "it-software"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "كورس هارفارد في الذكاء الاصطناعي ببايثون: خوارزميات البحث والتصنيف والتحسين وتعلّم الآلة والنماذج اللغوية الكبيرة، بمشاريع عملية بتكتبها بنفسك. بيبني على CS50x وبيوصلك لمستوى تفهم بيه الموديلات مش بس تستخدمها.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "0tl1y2c",
+      "image": "https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg"
+    },
+    {
+      "title": "مسارات Microsoft Learn — تطبيقات ووكلاء AI على Azure",
+      "kind": "كورس",
+      "where": "أونلاين — Microsoft Learn",
+      "deadline": "مفتوح — بيتعلم في أي وقت",
+      "url": "https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/",
+      "note": "مجاني بالكامل، ومفيش امتحان مطلوب — بس بيجهّزك لشهادة AI-900 لو حبيت.",
+      "tracks": [
+        "it",
+        "it-data",
+        "it-cloud"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "مسار تعلّم مجاني من مايكروسوفت (٨ وحدات، مستوى مبتدئ) في بناء تطبيقات AI ووكلاء على Azure: الذكاء التوليدي، تحليل النصوص، الصوت، الرؤية الحاسوبية، واستخراج المعلومات. كويس كأول خطوة عملية في الـ AI بعد الأساسيات.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "0jonaop",
+      "image": "https://learn.microsoft.com/en-us/media/open-graph-image.png"
+    },
+    {
+      "title": "AWS Skill Builder — ألف مصدر تدريب مجاني",
+      "kind": "كورس",
+      "where": "أونلاين — AWS",
+      "deadline": "مفتوح — بيتعلم في أي وقت",
+      "url": "https://aws.amazon.com/training/digital/",
+      "note": "الجزء المجاني بيكفي لبداية قوية؛ الشهادات الرسمية بفلوس وبتتقدم في سنتر.",
+      "tracks": [
+        "it",
+        "it-cloud",
+        "it-networks"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "منصة AWS الرسمية للتدريب، وفيها أكتر من ١٠٠٠ مصدر مجاني في الكلاود والـ AI والـ DevOps، بمسارات مرتبة وامتحانات تجريبية. أول باب لدخول الكلاود من غير ما تدفع.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "192rsq8",
+      "image": ""
+    },
+    {
+      "title": "Python Essentials 2 — سيسكو (المستوى التاني)",
+      "kind": "كورس",
+      "where": "أونلاين — Cisco Networking Academy",
+      "deadline": "مفتوح — بيتعلم في أي وقت",
+      "url": "https://www.netacad.com/courses/python-essentials-2",
+      "note": "خده بعد Python Essentials 1 — الأساسيات اللي في المستوى الأول مطلوبة.",
+      "tracks": [
+        "it",
+        "it-software"
+      ],
+      "added": "2027-01-02",
+      "deadline_iso": null,
+      "remote": true,
+      "summary": "المستوى التاني من مسار بايثون في Cisco Networking Academy: البرمجة كائنية التوجه، الاستثناءات، الوحدات والحزم، ومعالجة الملفات. التعلّم الذاتي مجاني على NetAcad، ومتاح بالعربي.",
+      "costKind": "free",
+      "costLabel": "مجاني",
+      "checked": "2027-01-02",
+      "id": "0e6zg5n",
+      "image": ""
     }
   ],
   "events": [
